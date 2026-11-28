@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marai-x.internal/mcp/tools/record_scam_answers.json",
+  "title": "record_scam_answers",
+  "description": "Append validated evidence or finalize the check. Go applies release policy; warnings open a case immediately.",
+  "x-marai": {
+    "server": "marai-customer-mcp",
+    "tool_type": "Action",
+    "version": "2.0.0",
+    "backed_by": {
+      "module": "risk",
+      "method": "POST",
+      "path": "/internal/v1/sends/{send_id}/scam-check/answers"
+    },
+    "policy_engine": true,
+    "needs_approval": false,
+    "identity_from_session": true,
+    "errors": [
+      "invalid_input",
+      "limit_reached",
+      "not_allowed",
+      "not_found",
+      "switch_off",
+      "upstream_unavailable",
+      "verbatim_mismatch"
+    ],
+    "used_by": [
+      "scam-shield"
+    ]
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "send_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "description": "Send under check"
+      },
+      "locale": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es"
+        ],
+        "description": "Language of the conversation"
+      },
+      "answers": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 6,
+        "description": "Append observed answers only. Unasked questions have no fabricated answer. Server validates distinct question/message pairs.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "question_id": {
+              "type": "string",
+              "enum": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4",
+                "Q5",
+                "Q6"
+              ]
+            },
+            "message_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "Stored customer message in this send thread and associated with this question."
+            },
+            "verbatim": {
+              "type": "string",
+              "maxLength": 2000,
+              "description": "Exact customer text; must equal the stored message"
+            },
+            "class": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "question_id",
+            "message_id",
+            "verbatim",
+            "class"
+          ]
+        }
+      },
+      "signals": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "met_online",
+                "romantic_interest",
+                "urgency_or_threat",
+                "secrecy_requested",
+                "guaranteed_returns",
+                "recovery_offer",
+                "impersonation_claim",
+                "remote_access",
+                "told_what_to_say",
+                "fee_to_withdraw",
+                "gift_card_or_atm",
+                "job_or_task_payment",
+                "celebrity_or_giveaway"
+              ]
+            },
+            "message_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "quote": {
+              "type": "string",
+              "maxLength": 500,
+              "description": "Exact substring of that message"
+            }
+          },
+          "required": [
+            "code",
+            "message_id",
+            "quote"
+          ]
+        },
+        "description": "Warning signs the customer disclosed"
+      },
+      "summary": {
+        "type": "string",
+        "maxLength": 600,
+        "description": "Plain summary for the fraud team; no advice"
+      },
+      "idempotency_key": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 200,
+        "description": "ss:{send_id}:evidence:{operation}:{message_id or completion_reason}:{expected_revision}; persisted and reused on retry."
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "append",
+          "finalize"
+        ]
+      },
+      "completion_reason": {
+        "type": "string",
+        "enum": [
+          "all_answered",
+          "remote_access",
+          "turn_limit",
+          "budget_limit",
+          "model_unavailable",
+          "customer_abandoned"
+        ]
+      },
+      "expected_revision": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "send_id",
+      "locale",
+      "answers",
+      "signals",
+      "summary",
+      "idempotency_key",
+      "operation",
+      "expected_revision"
+    ],
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "operation": {
+              "const": "append"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "answers": {
+              "minItems": 1
+            }
+          },
+          "not": {
+            "required": [
+              "completion_reason"
+            ]
+          }
+        },
+        "else": {
+          "required": [
+            "completion_reason"
+          ]
+        }
+      }
+    ]
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "scam_check_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "recorded": {
+        "type": "boolean"
+      },
+      "next": {
+        "type": "string",
+        "enum": [
+          "continue_check",
+          "fraud_review",
+          "rules_decide"
+        ],
+        "description": "Conversation routing only; no permission for the agent to move money."
+      },
+      "evidence_revision": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "scam_check_id",
+      "recorded",
+      "next",
+      "evidence_revision"
+    ]
+  }
+}

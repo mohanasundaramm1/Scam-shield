@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marai-x.internal/mcp/tools/get_send_history.json",
+  "title": "get_send_history",
+  "description": "The customer's past sends: amounts, destinations (hashed) and usual pattern",
+  "x-marai": {
+    "server": "marai-customer-mcp",
+    "tool_type": "Read",
+    "version": "1.1.0",
+    "backed_by": {
+      "module": "transfers",
+      "method": "GET",
+      "path": "/internal/v1/accounts/me/sends"
+    },
+    "policy_engine": false,
+    "needs_approval": false,
+    "identity_from_session": true,
+    "errors": [
+      "invalid_input",
+      "limit_reached",
+      "not_allowed",
+      "not_found",
+      "switch_off",
+      "upstream_unavailable"
+    ],
+    "used_by": [
+      "scam-shield"
+    ]
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "days": {
+        "type": "integer",
+        "description": "Look-back days, max 365",
+        "minimum": 1,
+        "maximum": 365,
+        "default": 90
+      }
+    },
+    "required": []
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "sends": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "send_id, asset, amount, destination_ref, first_use, at"
+      },
+      "median_amount_usd": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+        "description": "Decimal as a string; never a float. Usual send size"
+      }
+    },
+    "required": [
+      "sends",
+      "median_amount_usd"
+    ]
+  }
+}

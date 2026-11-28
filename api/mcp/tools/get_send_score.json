@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marai-x.internal/mcp/tools/get_send_score.json",
+  "title": "get_send_score",
+  "description": "Rules-based risk score and reason codes for a pending send",
+  "x-marai": {
+    "server": "marai-customer-mcp",
+    "tool_type": "Read",
+    "version": "2.0.0",
+    "backed_by": {
+      "module": "risk",
+      "method": "GET",
+      "path": "/internal/v1/sends/{send_id}/score"
+    },
+    "policy_engine": false,
+    "needs_approval": false,
+    "identity_from_session": true,
+    "errors": [
+      "invalid_input",
+      "limit_reached",
+      "not_allowed",
+      "not_found",
+      "switch_off",
+      "upstream_unavailable"
+    ],
+    "used_by": [
+      "scam-shield"
+    ]
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "send_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "description": "Pending send"
+      }
+    },
+    "required": [
+      "send_id"
+    ]
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "score": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "0 to 100",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "band": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          null
+        ],
+        "description": "Band"
+      },
+      "reason_codes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Machine reason codes"
+      },
+      "scam_check_required": {
+        "type": "boolean",
+        "description": "Questions required"
+      },
+      "explanations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Approved customer-facing sentences for the reason codes, in the run's locale"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "scored",
+          "unavailable"
+        ]
+      },
+      "rule_set_version": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1
+      }
+    },
+    "required": [
+      "score",
+      "band",
+      "reason_codes",
+      "scam_check_required",
+      "explanations",
+      "status",
+      "rule_set_version"
+    ]
+  }
+}

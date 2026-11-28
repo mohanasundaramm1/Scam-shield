@@ -1,0 +1,126 @@
+// Events used by the scam shield slice. Published through the transactional outbox (T12).
+// Envelope is defined here for standalone contract generation; map to the main envelope on integration.
+syntax = "proto3";
+
+package marai.events.v1;
+
+option go_package = "github.com/mohanasundaramm1/Marai-X/backend/gen/events/v1;eventsv1";
+
+import "google/protobuf/timestamp.proto";
+
+// Topic: risk.send_scored.v1   Key: send_id
+message SendScored {
+  string send_id = 1;
+  string account_id = 2;
+  int32 score = 3;                    // 0..100
+  Band band = 4;
+  repeated string reason_codes = 5;   // ordered by points, highest first
+  bool blocked = 6;
+  bool scam_check_required = 7;
+  Route route = 8;
+  int32 rule_set_version = 9;
+  string rule_set_sha256 = 10;
+  string locale = 11;                 // customer's locale, for the agent's first message
+  google.protobuf.Timestamp scored_at = 12;
+  bool warning_required = 13;
+  bool scoring_available = 14; // false: score/band/version fields are not usable
+}
+
+enum Band {
+  BAND_UNSPECIFIED = 0;
+  BAND_LOW = 1;
+  BAND_MEDIUM = 2;
+  BAND_HIGH = 3;
+}
+
+enum Route {
+  ROUTE_UNSPECIFIED = 0;
+  ROUTE_BLOCKED = 1;
+  ROUTE_HELD_FOR_CHECK = 2;
+  ROUTE_COOLING_OFF = 3;
+  ROUTE_QUEUED = 4;
+  reserved 5; // v1 warning route; use queued plus warning_required
+}
+
+// Topic: transfers.send_state.v1   Key: send_id
+message SendStateChanged {
+  string send_id = 1;
+  string account_id = 2;
+  string from_state = 3;
+  string to_state = 4;
+  Actor actor = 5;
+  string reason = 6;                  // reason code, never free text
+  int64 version = 7;                  // row version after the change
+  google.protobuf.Timestamp changed_at = 8;
+  optional int32 rule_set_version = 9;
+  int64 authorization_revision = 10;
+  string decision_id = 11;
+}
+
+message Actor {
+  ActorKind kind = 1;
+  string id = 2;                      // staff ID, agent ID, or "rules"
+}
+
+enum ActorKind {
+  ACTOR_KIND_UNSPECIFIED = 0;
+  ACTOR_KIND_CUSTOMER = 1;
+  ACTOR_KIND_AGENT = 2;
+  ACTOR_KIND_RULES = 3;
+  ACTOR_KIND_STAFF = 4;
+  ACTOR_KIND_SYSTEM = 5;
+}
+
+// Topic: risk.scam_check_completed.v1   Key: send_id
+message ScamCheckCompleted {
+  string send_id = 1;
+  string account_id = 2;
+  string scam_check_id = 3;
+  ScamCheckSource source = 4;
+  int32 yes_count = 5;
+  int32 unclear_count = 6;
+  repeated string signal_codes = 7;   // codes only; quotes stay in Postgres
+  ScamOutcome outcome = 8;
+  optional int32 residual_score = 9;
+  google.protobuf.Timestamp completed_at = 10;
+}
+
+enum ScamCheckSource {
+  SCAM_CHECK_SOURCE_UNSPECIFIED = 0;
+  SCAM_CHECK_SOURCE_AGENT = 1;
+  SCAM_CHECK_SOURCE_FORM = 2;
+}
+
+enum ScamOutcome {
+  SCAM_OUTCOME_UNSPECIFIED = 0;
+  SCAM_OUTCOME_FRAUD_REVIEW = 1;
+  SCAM_OUTCOME_RELEASED_BY_RULES = 2;
+  SCAM_OUTCOME_BLOCKED = 3;
+}
+
+// Topic: cases.case_state.v1   Key: case_id
+message CaseStateChanged {
+  string case_id = 1;
+  string send_id = 2;
+  string status = 3;                  // open | awaiting_second_approval | released | rejected | customer_cancelled
+  Actor actor = 4;
+  bool confirmed_scam = 5;
+  google.protobuf.Timestamp changed_at = 6;
+}
+
+// Agent events reuse agent.proto from the main pack:
+//   agent.action.v1  (pause_send, record_scam_answers, create_ticket_handoff)
+//   agent.handoff.v1
+
+message ScamShieldEnvelope {
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string producer = 3;
+  string trace_id = 4;
+  oneof payload {
+    SendScored send_scored = 10;
+    SendStateChanged send_state = 11;
+    ScamCheckCompleted check_completed = 12;
+    CaseStateChanged case_state = 13;
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marai-x.internal/mcp/tools/pause_send.json",
+  "title": "pause_send",
+  "description": "Pauses a pending send for a scam check; cannot release or resend it",
+  "x-marai": {
+    "server": "marai-customer-mcp",
+    "tool_type": "Action",
+    "version": "1.1.0",
+    "backed_by": {
+      "module": "transfers",
+      "method": "POST",
+      "path": "/internal/v1/sends/{send_id}/pause"
+    },
+    "policy_engine": true,
+    "needs_approval": false,
+    "identity_from_session": true,
+    "errors": [
+      "invalid_input",
+      "limit_reached",
+      "not_allowed",
+      "not_found",
+      "switch_off",
+      "upstream_unavailable"
+    ],
+    "used_by": [
+      "scam-shield"
+    ]
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "send_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "description": "Send"
+      },
+      "reason_code": {
+        "type": "string",
+        "enum": [
+          "scam_check_started"
+        ],
+        "description": "Why the agent is pausing; only scam_check_started in this build"
+      },
+      "idempotency_key": {
+        "type": "string",
+        "pattern": "^ss:[A-Za-z0-9_-]{1,64}:pause$",
+        "description": "Derived key ss:{send_id}:pause"
+      }
+    },
+    "required": [
+      "send_id",
+      "reason_code",
+      "idempotency_key"
+    ]
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "paused",
+          "already_final"
+        ],
+        "description": "Result"
+      }
+    },
+    "required": [
+      "state"
+    ]
+  }
+}

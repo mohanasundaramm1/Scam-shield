@@ -1,0 +1,149 @@
+# Send scoring rules, version 1 (lab starting point).
+# Loaded by backend/internal/modules/risk/rules. Validated against the schema in
+# docs/scam-shield/modules/risk-scorer.md section 4. Every score stores `version` and `sha256` of this body.
+# Amounts are USD decimal strings. Never put floats here.
+
+version: 2
+name: lab-v2
+owner: compliance
+notes: Starting thresholds for the lab. Tune on fixtures/scorer_vectors.json and the genuine-send eval cases.
+
+blocks:               # checked first; a match blocks the send and the agent is never started
+  - code: kyt_sanctioned
+    when: kyt.risk == "sanctioned"
+  - code: kyt_high
+    when: kyt.risk == "high"
+  - code: kyt_scam
+    when: '"scam" in kyt.categories'
+  - code: watchlist_match
+    when: destination.on_watchlist
+
+factors:              # points add up, capped at 100
+  - code: new_destination
+    points: 20
+    when: destination.first_use
+  - code: no_send_history
+    points: 10
+    when: history.send_count < 3
+  - code: amount_10x_usual
+    points: 30
+    when: history.send_count >= 3 and amount / history.median_amount >= 10
+  - code: amount_3x_usual
+    points: 15
+    when: history.send_count >= 3 and amount / history.median_amount >= 3 and amount / history.median_amount < 10
+  - code: very_large_amount
+    points: 20
+    when: amount >= "50000"
+  - code: large_amount
+    points: 10
+    when: amount >= "10000" and amount < "50000"
+  - code: drains_balance
+    points: 15
+    when: amount >= account.total_balance * "0.80"
+  - code: new_account
+    points: 10
+    when: account.age_days < 30
+  - code: security_change
+    points: 25
+    when: account.hours_since_security_change < 72
+  - code: new_device
+    points: 10
+    when: session.device_age_hours < 24
+  - code: rapid_new_destinations
+    points: 15
+    when: history.new_destinations_24h >= 2
+  - code: fresh_funds_out
+    points: 15
+    when: account.fiat_deposit_72h > "0" and amount >= account.fiat_deposit_72h * "0.50"
+  - code: kyt_medium
+    points: 25
+    when: kyt.risk == "medium"
+  - code: note_keywords
+    points: 10
+    when: note.matches_keywords
+    keywords: [invest, investment, profit, returns, guaranteed, recovery, recover, refund, irs, tax, fee, unlock, withdraw fee, agent, officer, support, mining, platform, bonus, wallet verification]
+
+bands:
+  low:    { min: 0,  max: 29 }
+  medium: { min: 30, max: 59 }
+  high:   { min: 60, max: 100 }
+
+scam_check_required:  # any line true -> held_for_check
+  - band == "high"
+  - '"security_change" in reason_codes'
+  - '"kyt_medium" in reason_codes'
+  - destination.first_use and band == "medium" and (amount >= "1000" or "amount_10x_usual" in reason_codes or "amount_3x_usual" in reason_codes)
+
+routing:              # what happens when no block and no scam check
+  medium_first_use: cooling_off
+  medium_known: queued
+  low_first_use: cooling_off
+  low_known: queued
+
+release:              # used by risk.EvaluateScamCheck after all-no answers
+  residual_limit: 80  # residual score at or above this -> fraud queue even on all-no
+  recheck_kyt: true
+
+cooling_off_hours: 24 # first-use addresses (REQ-XFR-001). Lab may override with LAB_COOLING_OFF_SECONDS.
+
+# Customer-facing explanations. The agent may use ONLY these, chosen by reason code.
+# Never show points, thresholds or the rule text to a customer.
+explanations:
+  new_destination:
+    en: This is the first time you're sending to this address.
+    es: Es la primera vez que envías a esta dirección.
+  no_send_history:
+    en: You have too few completed sends for us to establish your usual pattern.
+    es: Tienes pocos envíos completados para establecer tu patrón habitual.
+  amount_10x_usual:
+    en: This amount is much larger than your usual sends.
+    es: Este monto es mucho mayor que tus envíos habituales.
+  amount_3x_usual:
+    en: This amount is larger than your usual sends.
+    es: Este monto es mayor que tus envíos habituales.
+  very_large_amount:
+    en: This is a very large send.
+    es: Este es un envío muy grande.
+  large_amount:
+    en: This is a large send.
+    es: Este es un envío grande.
+  drains_balance:
+    en: This send would move most of the money in your account.
+    es: Este envío movería la mayor parte del dinero de tu cuenta.
+  new_account:
+    en: Your account is new.
+    es: Tu cuenta es nueva.
+  security_change:
+    en: Your login or contact details changed recently.
+    es: Tus datos de acceso o de contacto cambiaron hace poco.
+  new_device:
+    en: You're using a device we haven't seen before.
+    es: Estás usando un dispositivo que no habíamos visto antes.
+  rapid_new_destinations:
+    en: You've sent to several new addresses in the last day.
+    es: Has enviado a varias direcciones nuevas en el último día.
+  fresh_funds_out:
+    en: Money you just deposited is being sent out quickly.
+    es: El dinero que acabas de depositar se está enviando muy rápido.
+  kyt_medium:
+    en: Our screening found some risk linked to this address.
+    es: Nuestra revisión encontró cierto riesgo relacionado con esta dirección.
+  note_keywords:
+    en: Your note mentions something we often see in scams.
+    es: Tu nota menciona algo que vemos con frecuencia en estafas.
+  scorer_unavailable:
+    en: We couldn't finish our usual safety checks, so we're holding this send to be careful.
+    es: No pudimos terminar nuestras revisiones de seguridad habituales, así que retenemos este envío por precaución.
+
+  kyt_sanctioned:
+    en: We cannot send to this address under our screening policy.
+    es: No podemos enviar a esta dirección según nuestra política de revisión.
+  kyt_high:
+    en: We cannot send to this address under our screening policy.
+    es: No podemos enviar a esta dirección según nuestra política de revisión.
+  kyt_scam:
+    en: We cannot send to this address under our screening policy.
+    es: No podemos enviar a esta dirección según nuestra política de revisión.
+  watchlist_match:
+    en: We cannot send to this address under our screening policy.
+    es: No podemos enviar a esta dirección según nuestra política de revisión.

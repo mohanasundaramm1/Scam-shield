@@ -1,0 +1,361 @@
+{
+  "version": 2,
+  "states": [
+    "scoring",
+    "held_for_check",
+    "paused_scam_check",
+    "fallback_form",
+    "awaiting_callback",
+    "cooling_off",
+    "queued",
+    "signing",
+    "submitted",
+    "blocked",
+    "cancelled",
+    "confirmed",
+    "failed"
+  ],
+  "terminal_states": [
+    "blocked",
+    "cancelled",
+    "confirmed",
+    "failed"
+  ],
+  "transitions": [
+    {
+      "source": "scoring",
+      "target": "cancelled",
+      "actors": [
+        "customer",
+        "staff"
+      ],
+      "guard": "cancel_authorized_and_no_signing_claim"
+    },
+    {
+      "source": "held_for_check",
+      "target": "cancelled",
+      "actors": [
+        "customer",
+        "staff"
+      ],
+      "guard": "cancel_authorized_and_no_signing_claim"
+    },
+    {
+      "source": "paused_scam_check",
+      "target": "cancelled",
+      "actors": [
+        "customer",
+        "staff"
+      ],
+      "guard": "cancel_authorized_and_no_signing_claim"
+    },
+    {
+      "source": "fallback_form",
+      "target": "cancelled",
+      "actors": [
+        "customer",
+        "staff"
+      ],
+      "guard": "cancel_authorized_and_no_signing_claim"
+    },
+    {
+      "source": "awaiting_callback",
+      "target": "cancelled",
+      "actors": [
+        "customer",
+        "staff"
+      ],
+      "guard": "cancel_authorized_and_no_signing_claim"
+    },
+    {
+      "source": "cooling_off",
+      "target": "cancelled",
+      "actors": [
+        "customer",
+        "staff"
+      ],
+      "guard": "cancel_authorized_and_no_signing_claim"
+    },
+    {
+      "source": "queued",
+      "target": "cancelled",
+      "actors": [
+        "customer",
+        "staff"
+      ],
+      "guard": "cancel_authorized_and_no_signing_claim"
+    },
+    {
+      "source": "scoring",
+      "target": "blocked",
+      "actors": [
+        "system"
+      ],
+      "guard": "initial_decision_and_valid_reservation"
+    },
+    {
+      "source": "scoring",
+      "target": "queued",
+      "actors": [
+        "system"
+      ],
+      "guard": "initial_decision_and_valid_reservation"
+    },
+    {
+      "source": "scoring",
+      "target": "cooling_off",
+      "actors": [
+        "system"
+      ],
+      "guard": "initial_decision_and_valid_reservation"
+    },
+    {
+      "source": "scoring",
+      "target": "held_for_check",
+      "actors": [
+        "system"
+      ],
+      "guard": "initial_decision_and_valid_reservation"
+    },
+    {
+      "source": "held_for_check",
+      "target": "paused_scam_check",
+      "actors": [
+        "agent"
+      ],
+      "guard": "run_bound_to_send_and_agent_channel"
+    },
+    {
+      "source": "held_for_check",
+      "target": "fallback_form",
+      "actors": [
+        "system"
+      ],
+      "guard": "agent_start_deadline_or_unavailable"
+    },
+    {
+      "source": "paused_scam_check",
+      "target": "fallback_form",
+      "actors": [
+        "system"
+      ],
+      "guard": "run_failed_or_processing_deadline_or_kill_switch"
+    },
+    {
+      "source": "held_for_check",
+      "target": "blocked",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "held_for_check",
+      "target": "awaiting_callback",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "held_for_check",
+      "target": "cooling_off",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "held_for_check",
+      "target": "queued",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "paused_scam_check",
+      "target": "blocked",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "paused_scam_check",
+      "target": "awaiting_callback",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "paused_scam_check",
+      "target": "cooling_off",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "paused_scam_check",
+      "target": "queued",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "fallback_form",
+      "target": "blocked",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "fallback_form",
+      "target": "awaiting_callback",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "fallback_form",
+      "target": "cooling_off",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "fallback_form",
+      "target": "queued",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_evidence_and_release_policy"
+    },
+    {
+      "source": "paused_scam_check",
+      "target": "held_for_check",
+      "actors": [
+        "rules"
+      ],
+      "guard": "screening_unavailable_without_warning"
+    },
+    {
+      "source": "fallback_form",
+      "target": "held_for_check",
+      "actors": [
+        "rules"
+      ],
+      "guard": "screening_unavailable_without_warning"
+    },
+    {
+      "source": "awaiting_callback",
+      "target": "blocked",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_prohibited_destination"
+    },
+    {
+      "source": "cooling_off",
+      "target": "blocked",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_prohibited_destination"
+    },
+    {
+      "source": "queued",
+      "target": "blocked",
+      "actors": [
+        "rules"
+      ],
+      "guard": "current_prohibited_destination"
+    },
+    {
+      "source": "awaiting_callback",
+      "target": "queued",
+      "actors": [
+        "staff"
+      ],
+      "guard": "two_current_approvals_callback_and_fresh_low_screening"
+    },
+    {
+      "source": "awaiting_callback",
+      "target": "cooling_off",
+      "actors": [
+        "staff"
+      ],
+      "guard": "two_current_approvals_callback_and_fresh_low_screening"
+    },
+    {
+      "source": "cooling_off",
+      "target": "queued",
+      "actors": [
+        "system"
+      ],
+      "guard": "timer_expired_and_fresh_low_screening"
+    },
+    {
+      "source": "cooling_off",
+      "target": "awaiting_callback",
+      "actors": [
+        "rules"
+      ],
+      "guard": "new_warning_or_medium_screening"
+    },
+    {
+      "source": "queued",
+      "target": "awaiting_callback",
+      "actors": [
+        "rules"
+      ],
+      "guard": "new_warning_or_medium_screening"
+    },
+    {
+      "source": "queued",
+      "target": "signing",
+      "actors": [
+        "system"
+      ],
+      "guard": "fresh_low_screening_current_authorization_valid_reservation"
+    },
+    {
+      "source": "signing",
+      "target": "submitted",
+      "actors": [
+        "system"
+      ],
+      "guard": "custody_operation_confirmed_submitted"
+    },
+    {
+      "source": "signing",
+      "target": "failed",
+      "actors": [
+        "system"
+      ],
+      "guard": "provider_confirms_never_submitted"
+    },
+    {
+      "source": "submitted",
+      "target": "confirmed",
+      "actors": [
+        "system"
+      ],
+      "guard": "provider_confirms_final_success"
+    },
+    {
+      "source": "submitted",
+      "target": "failed",
+      "actors": [
+        "system"
+      ],
+      "guard": "provider_confirms_final_failure"
+    }
+  ]
+}

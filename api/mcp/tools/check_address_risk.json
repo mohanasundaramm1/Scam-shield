@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marai-x.internal/mcp/tools/check_address_risk.json",
+  "title": "check_address_risk",
+  "description": "Screen the destination of the authorized send; backend resolves raw address and network.",
+  "x-marai": {
+    "server": "marai-customer-mcp",
+    "tool_type": "Read",
+    "version": "2.0.0",
+    "backed_by": {
+      "module": "risk",
+      "method": "POST",
+      "path": "/internal/v1/kyt/address"
+    },
+    "policy_engine": false,
+    "needs_approval": false,
+    "identity_from_session": true,
+    "errors": [
+      "invalid_input",
+      "limit_reached",
+      "not_allowed",
+      "not_found",
+      "switch_off",
+      "upstream_unavailable"
+    ],
+    "used_by": [
+      "scam-shield"
+    ]
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "send_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+    },
+    "required": [
+      "send_id"
+    ]
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "risk": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "sanctioned"
+        ],
+        "description": "Result"
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "e.g. scam, mixer"
+      },
+      "screened_at": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When"
+      }
+    },
+    "required": [
+      "risk",
+      "categories",
+      "screened_at"
+    ]
+  }
+}

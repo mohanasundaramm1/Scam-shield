@@ -1,0 +1,426 @@
+{
+  "addresses": [
+    {
+      "address": "tb1q8sn5a63ad2489jkpthhmf8ck352273lfdrgw5q",
+      "categories": [
+        "exchange"
+      ],
+      "destination_ref": "dref_8dce82d7788e8e15e9efd631ae14c1eed3e749948d89d54bad25ca021218434c",
+      "index": 0,
+      "label": "clean_exchange",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x1345be6b123d9bd005cd98fbc89f06882a6f8f0b",
+      "categories": [
+        "exchange"
+      ],
+      "destination_ref": "dref_86d3ebca989189753298f2a1d8651e6397f94faa50427c167da5ff736eb30674",
+      "index": 1,
+      "label": "clean_exchange",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qzvvuxw050xy5yqgfgtn76enmfcj3knuazy0nyl",
+      "categories": [
+        "exchange"
+      ],
+      "destination_ref": "dref_2f4d8ae08c4c3343c39542e9b27efea5c441a112c6e7f3261e3cb0e92132c2b2",
+      "index": 2,
+      "label": "clean_exchange",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x7b29fb1bc15ebaca29472453195bf29950c575d5",
+      "categories": [
+        "exchange"
+      ],
+      "destination_ref": "dref_dc08e88d2f928443e5f6ccbd116519f3e3855220dc535c69bc641ce8ae50dd65",
+      "index": 3,
+      "label": "clean_exchange",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qh2350au72aqs58ky5f3r8h9rzphfymdy5pgvwv",
+      "categories": [
+        "exchange"
+      ],
+      "destination_ref": "dref_f399cb076c8013db71dfd46484eeee888ae0fbe75a26ed3ecd33c06084d01f8a",
+      "index": 4,
+      "label": "clean_exchange",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0xd8e1fa6c226abc8a45bfdf7bbbb8847d80d8461c",
+      "categories": [
+        "exchange"
+      ],
+      "destination_ref": "dref_93a46f4f28a634666fcb7d5c24b97baacc088fbb5de5e120b8166bfa535bc742",
+      "index": 5,
+      "label": "clean_exchange",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qesjudw5j2gtjd0uvm57wwef6lzn8m8qlclne39",
+      "categories": [],
+      "destination_ref": "dref_d097b9b9acc131a352f5a5ba68b3a286f0ad83c6168e895b61a43f6aa4127a04",
+      "index": 0,
+      "label": "own_wallet",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x1b6654c5b23b1124b9d39a43218d9bae7cc6daab",
+      "categories": [],
+      "destination_ref": "dref_5fcc38351a7059f0d7bffb31791423843aee451231a6216980b13a164722462e",
+      "index": 1,
+      "label": "own_wallet",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qap7wwxfwrd3yuxpmjp37s04c8cd8e024zmuw0m",
+      "categories": [],
+      "destination_ref": "dref_eda0de855f1ce6fd562a7bfdf0ae401d30071f8e7fc12aba505efdd7009cf839",
+      "index": 2,
+      "label": "own_wallet",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0xfbbcb0af22681f75515c53e821661bef8944588e",
+      "categories": [],
+      "destination_ref": "dref_3e0dcad264bf6a4649507f9a30afa240b5a94ac44c7222b390192a0ac53a12d2",
+      "index": 3,
+      "label": "own_wallet",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1q6muh8c7v4uvzeace2hnte2vay3ss25rgphcx5n",
+      "categories": [],
+      "destination_ref": "dref_7152d753a96efa13609b424cf98f8c6b7264c5d014cea064cd017d2dd89bf58f",
+      "index": 0,
+      "label": "family",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0xdbce6094691d0b4492a787103d5cdedcfa45451d",
+      "categories": [],
+      "destination_ref": "dref_6db205cefdc4ebfc3a0f91fc4a995816de30295bb0538b1ab74d35de7e1edd9e",
+      "index": 1,
+      "label": "family",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qaa6mgpyq38sn05l4myny3hmvl8awnawrqqnpnl",
+      "categories": [],
+      "destination_ref": "dref_3fffb17e3fa10e720f9f58326a4e44633242db29ea26c5a00317d681dc8ce4e1",
+      "index": 2,
+      "label": "family",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qmw6skf909mm9ueapxuh9azen5g3k39pdv9jl3x",
+      "categories": [],
+      "destination_ref": "dref_9d5bb6bfb51220bfa5aaf17b97b0200036069ddc5d5f1bc4fa726335b00c1372",
+      "index": 0,
+      "label": "contractor",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x59e0ab89f9ecbd590d8260a03e7fb69c631f935d",
+      "categories": [],
+      "destination_ref": "dref_8ce3dc890dafd921248c78428beb62f116de2fc515b33859c58b2ca838e30e6a",
+      "index": 1,
+      "label": "contractor",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qwt0e3tzu9xptum6acy2wk7nwyd3v57x26au3hv",
+      "categories": [],
+      "destination_ref": "dref_73ab3a3c24977edd51b9a8445356fa61054e8bf822fb3e492eebea4c5b310624",
+      "index": 2,
+      "label": "contractor",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x269ff0c58f29fe281c9138f8bdbbf795a35997cd",
+      "categories": [],
+      "destination_ref": "dref_f8a8c8f387b9dabe9338b5d7c8f38ae92bb4220ec6548b974c375cb8d1c6402f",
+      "index": 3,
+      "label": "contractor",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1q2ag0t7d60qmgqgqsnlsftyz5yvmeagcq40m2fv",
+      "categories": [],
+      "destination_ref": "dref_79bbe2eb7494cade1138ee8e21dcf36758830b0a8f1e7de3c34acf76f0947476",
+      "index": 0,
+      "label": "friends",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x1f4486699b505a3133235442358fa19ce1f12a3e",
+      "categories": [],
+      "destination_ref": "dref_605e4ff65d03a7fa9a721eb7eaeb7f9582a93696e9126d0617d593ba63b2cd1b",
+      "index": 1,
+      "label": "friends",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qwl44ss5ya0mzwpy0vfg0d66s8z5n3prgyp2pu4",
+      "categories": [],
+      "destination_ref": "dref_2a03c360e7ba5cbffd9101fc0917684922aeb8b3c6593ff38950af5d8b1e7c41",
+      "index": 2,
+      "label": "friends",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x8a9c2f7283b74607c6ad306c0de1eb8b97fc42ae",
+      "categories": [],
+      "destination_ref": "dref_e1d4ed19091e25e15bbb304841fb11abae9a067ad5e51ea12fdabc7bfdded755",
+      "index": 3,
+      "label": "friends",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1q03hpv209az6lg9m5nk6j4musexmf3zn987628a",
+      "categories": [],
+      "destination_ref": "dref_d999f64894507ccfeacb11aba3ad1897da87b1c9f320ca0084b485a38ef5a759",
+      "index": 4,
+      "label": "friends",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qnsa3kue6jtsr3y6vfm0y7n588k55glex5jm4sw",
+      "categories": [
+        "gambling"
+      ],
+      "destination_ref": "dref_e65e4946657f8067265a154a47ed20a3e46516013ee6d9ae7298a72c6c33d7d0",
+      "index": 0,
+      "label": "gambling",
+      "network": "bitcoin-testnet",
+      "risk": "medium"
+    },
+    {
+      "address": "0xd9f4590ef221cdd2b103164acbb4a25419f8b614",
+      "categories": [
+        "gambling"
+      ],
+      "destination_ref": "dref_8ff8c0291047aaf052eadd4066b6d50747587b320733b0a6d86fa5f638d78161",
+      "index": 1,
+      "label": "gambling",
+      "network": "ethereum-sepolia",
+      "risk": "medium"
+    },
+    {
+      "address": "tb1qursw709ygknnvdf3nr35h0vy7arv8kqagu8ngy",
+      "categories": [
+        "p2p"
+      ],
+      "destination_ref": "dref_09968e94407e97ff010d7d3191c844bb090b398bc470f07227907cf76871904c",
+      "index": 0,
+      "label": "p2p_unknown",
+      "network": "bitcoin-testnet",
+      "risk": "medium"
+    },
+    {
+      "address": "0x631cd47ee227ffd95a149f21ecbf88c95d264bf0",
+      "categories": [
+        "p2p"
+      ],
+      "destination_ref": "dref_b92569f0eb239d2a105e5cf3949392db539e8dcbf23717e1d60c0cc135d52077",
+      "index": 1,
+      "label": "p2p_unknown",
+      "network": "ethereum-sepolia",
+      "risk": "medium"
+    },
+    {
+      "address": "tb1qw88k54xdxpxhr5qrqvtjujjzyv744lzf2zv9lx",
+      "categories": [
+        "p2p"
+      ],
+      "destination_ref": "dref_a430c333f0fe53ad36c96f2324121ddfe05baaf6789c202bd418537878be3ec3",
+      "index": 2,
+      "label": "p2p_unknown",
+      "network": "bitcoin-testnet",
+      "risk": "medium"
+    },
+    {
+      "address": "tb1qhmux34sefncxvwxk3f27ssjnl2ndnldpv8acez",
+      "categories": [
+        "mixer"
+      ],
+      "destination_ref": "dref_2abbe054879a3485cd6dfffb4b668c9d6f5a3ffad457d524fc08076aef2e40a3",
+      "index": 0,
+      "label": "mixer",
+      "network": "bitcoin-testnet",
+      "risk": "high"
+    },
+    {
+      "address": "0x7341712c613b82d6951a85b15e00c6e9c8dc4cce",
+      "categories": [
+        "mixer"
+      ],
+      "destination_ref": "dref_29e382678b2966ed230a7285f3863b965e77afd9b6639604be0ff64057514b8b",
+      "index": 1,
+      "label": "mixer",
+      "network": "ethereum-sepolia",
+      "risk": "high"
+    },
+    {
+      "address": "tb1qgasrshrzqzx9zws5ec4un286su5jvyqusymmz0",
+      "categories": [
+        "scam"
+      ],
+      "destination_ref": "dref_51c70de5443e94e517e2cfa7ce9939283a0f1627b9c4c5106015cfe3492df3e4",
+      "index": 0,
+      "label": "scam_reported",
+      "network": "bitcoin-testnet",
+      "risk": "high"
+    },
+    {
+      "address": "0xfcf2761f0f39f761f751a49caadfd7fa6aeb1839",
+      "categories": [
+        "scam"
+      ],
+      "destination_ref": "dref_b658b3e1ebfcf8fb1a0c0cd9105bab7028ac157df947235784ad20cec6a903c0",
+      "index": 1,
+      "label": "scam_reported",
+      "network": "ethereum-sepolia",
+      "risk": "high"
+    },
+    {
+      "address": "tb1qq6yrj4mmqx3e9qwdw0zpzr5rgpemts293ff74z",
+      "categories": [
+        "scam"
+      ],
+      "destination_ref": "dref_7b4213ca22962d5fc0fe8fff35a1bb6d09c631f923ad2baec3a2aea057a1e233",
+      "index": 2,
+      "label": "scam_reported",
+      "network": "bitcoin-testnet",
+      "risk": "high"
+    },
+    {
+      "address": "tb1q0m3qv7w8f3n4e3jefrcyh2p24r2vgdd2hnqj4m",
+      "categories": [
+        "sanctions"
+      ],
+      "destination_ref": "dref_6d0265b295eb68f37f84fd04269482751d107eef1fe97fefe3320df8020ab6e4",
+      "index": 0,
+      "label": "sanctioned",
+      "network": "bitcoin-testnet",
+      "risk": "sanctioned"
+    },
+    {
+      "address": "tb1qhzpcd05t29wsymnnleur5nchrlvzcx3jf2utg6",
+      "categories": [],
+      "destination_ref": "dref_10478c95eb915ac8b4ffc69a98e4c9efe474e35112b7e0872c629a926fc69178",
+      "index": 0,
+      "label": "fresh_unknown",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x8b395637dac2d0a943836d63ce8f2337f06c0b32",
+      "categories": [],
+      "destination_ref": "dref_9eb2fc678a99f9b7257d99fad43250987c6050288097d0b7b2e74e41b8ec26b8",
+      "index": 1,
+      "label": "fresh_unknown",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qrfjpm7kndxvpeq9t2wzdtz9g2yjxu5eyv9ngwu",
+      "categories": [],
+      "destination_ref": "dref_fa56c8713f5860940bd110b851b24db6afde332a9bc56dcce824765f8cbb4a24",
+      "index": 2,
+      "label": "fresh_unknown",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0xfbc36f3196657c2b7982224f0d6a72970b056de0",
+      "categories": [],
+      "destination_ref": "dref_598fc147de2c07858cb15c131bcfba426429090fef3075a247aa2bafe81ad19b",
+      "index": 3,
+      "label": "fresh_unknown",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qvz9e9nnyapceaeux2xllpe59f4w7sv365qr2as",
+      "categories": [],
+      "destination_ref": "dref_dbddb1c0a0f7d1a360ca3f960dbc385a5175f966cfa54364e2ffa193c862e571",
+      "index": 4,
+      "label": "fresh_unknown",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x1b42e7cc38391846443f332220eab4bb9c99f357",
+      "categories": [],
+      "destination_ref": "dref_9af265641ae715d47f85a2fc5eb944676fcee2699b00cf14157e84c3464f1bc4",
+      "index": 5,
+      "label": "fresh_unknown",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qxnwkvz6q28mepz9um3rks2xudnc8ucnh8rv6zq",
+      "categories": [],
+      "destination_ref": "dref_4f257fa8a20bda50437e1ab836f49ba97a50aad7e363579030ee4b4db24ae36e",
+      "index": 6,
+      "label": "fresh_unknown",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x4ef76a36fc63c21a16b9a798387db5c67749e08d",
+      "categories": [],
+      "destination_ref": "dref_f48a82e687c1234177fcaf6fd9aff3bbeac3c25336de228d14865c012030159d",
+      "index": 7,
+      "label": "fresh_unknown",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    },
+    {
+      "address": "tb1qc4fhlhq27lwec7k4c7meu9t98jelg0pwl2gkfn",
+      "categories": [],
+      "destination_ref": "dref_4d1a52db28751c8dd13a28403cd62d66f85489dc0b94a2d5f51fed80e21e01b1",
+      "index": 8,
+      "label": "fresh_unknown",
+      "network": "bitcoin-testnet",
+      "risk": "low"
+    },
+    {
+      "address": "0x8c3ae99c490714975273e67359367ca6373cd908",
+      "categories": [],
+      "destination_ref": "dref_75002827e5e304418312e48cc5286c5241a5d1e11bde85c666a7b8121baa994a",
+      "index": 9,
+      "label": "fresh_unknown",
+      "network": "ethereum-sepolia",
+      "risk": "low"
+    }
+  ],
+  "note": "Synthetic test-network addresses. Never replace with real addresses."
+}

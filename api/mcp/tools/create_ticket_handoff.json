@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marai-x.internal/mcp/tools/create_ticket_handoff.json",
+  "title": "create_ticket_handoff",
+  "description": "Opens a support, fraud or compliance case for a person with the agent's structured summary",
+  "x-marai": {
+    "server": "marai-customer-mcp",
+    "tool_type": "Action",
+    "version": "1.0.0",
+    "backed_by": {
+      "module": "cases",
+      "method": "POST",
+      "path": "/internal/v1/cases/handoff"
+    },
+    "policy_engine": true,
+    "needs_approval": false,
+    "identity_from_session": true,
+    "errors": [
+      "invalid_input",
+      "limit_reached",
+      "not_allowed",
+      "not_found",
+      "switch_off",
+      "upstream_unavailable"
+    ],
+    "used_by": [
+      "customer-assistant",
+      "scam-shield",
+      "margin-explainer",
+      "institutional-api-support",
+      "kyb-helper"
+    ]
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "queue": {
+        "type": "string",
+        "enum": [
+          "support",
+          "fraud",
+          "compliance",
+          "payments",
+          "institutional"
+        ],
+        "description": "Queue"
+      },
+      "category": {
+        "type": "string",
+        "description": "Category"
+      },
+      "summary": {
+        "type": "string",
+        "description": "Agent summary"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Linked order, send or deposit IDs"
+      },
+      "urgency": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "money",
+          "security"
+        ],
+        "description": "Urgency"
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Key"
+      }
+    },
+    "required": [
+      "queue",
+      "category",
+      "summary",
+      "refs",
+      "urgency",
+      "idempotency_key"
+    ]
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "description": "Case"
+      },
+      "expected_response_by": {
+        "type": "string",
+        "format": "date-time",
+        "description": "SLA"
+      }
+    },
+    "required": [
+      "case_id",
+      "expected_response_by"
+    ]
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "as_of": "2026-11-27T12:00:00+00:00",
+  "generated_by": "tools/scamshield/gen_fixtures.py",
+  "personas": [
+    {
+      "account_id": "acct_retiree",
+      "age_days": 900,
+      "balances": {
+        "BTC": "0.42",
+        "USDC": "1500"
+      },
+      "locale": "en",
+      "median_send_usd": "359.00",
+      "name": "Margaret Hale",
+      "persona_id": "p_retiree",
+      "phone_last4": "2841",
+      "send_count_90d": 3,
+      "story": "Retired teacher. Buys a little bitcoin each month and rarely sends.",
+      "total_balance_usd": "41400.00"
+    },
+    {
+      "account_id": "acct_newbie",
+      "age_days": 5,
+      "balances": {
+        "ETH": "0.5",
+        "USDC": "6000"
+      },
+      "locale": "en",
+      "median_send_usd": "0.00",
+      "name": "Jordan Reyes",
+      "persona_id": "p_newbie",
+      "phone_last4": "7710",
+      "send_count_90d": 0,
+      "story": "Signed up 5 days ago after a friend's tip. Has never sent crypto.",
+      "total_balance_usd": "7700.00"
+    },
+    {
+      "account_id": "acct_trader",
+      "age_days": 620,
+      "balances": {
+        "BTC": "3.1",
+        "ETH": "40",
+        "USDC": "250000"
+      },
+      "locale": "en",
+      "median_send_usd": "37171.50",
+      "name": "Priya Natarajan",
+      "persona_id": "p_trader",
+      "phone_last4": "0392",
+      "send_count_90d": 40,
+      "story": "Active trader moving funds between exchanges most days.",
+      "total_balance_usd": "680500.00"
+    },
+    {
+      "account_id": "acct_business",
+      "age_days": 410,
+      "balances": {
+        "USDC": "48000"
+      },
+      "locale": "en",
+      "median_send_usd": "2257.50",
+      "name": "Okafor Design LLC",
+      "persona_id": "p_business",
+      "phone_last4": "5521",
+      "send_count_90d": 12,
+      "story": "Small studio paying overseas contractors in USDC every week.",
+      "total_balance_usd": "48000.00"
+    },
+    {
+      "account_id": "acct_student",
+      "age_days": 150,
+      "balances": {
+        "ETH": "0.05",
+        "USDC": "900"
+      },
+      "locale": "en",
+      "median_send_usd": "44.00",
+      "name": "Ethan Brooks",
+      "persona_id": "p_student",
+      "phone_last4": "3307",
+      "send_count_90d": 9,
+      "story": "College student sending small amounts to friends.",
+      "total_balance_usd": "1070.00"
+    },
+    {
+      "account_id": "acct_engineer",
+      "age_days": 1300,
+      "balances": {
+        "BTC": "1.8",
+        "ETH": "12"
+      },
+      "locale": "en",
+      "median_send_usd": "7190.00",
+      "name": "Lena Fischer",
+      "persona_id": "p_engineer",
+      "phone_last4": "6188",
+      "send_count_90d": 4,
+      "story": "Software engineer who keeps most crypto in her own wallet and moves it occasionally.",
+      "total_balance_usd": "211800.00"
+    },
+    {
+      "account_id": "acct_compromised",
+      "age_days": 700,
+      "balances": {
+        "BTC": "0.9",
+        "USDC": "12000"
+      },
+      "hours_since_security_change": 12,
+      "locale": "en",
+      "median_send_usd": "660.50",
+      "name": "Sam Whitaker",
+      "persona_id": "p_compromised",
+      "phone_last4": "4455",
+      "send_count_90d": 6,
+      "story": "Long-time customer whose email and phone changed 12 hours ago.",
+      "total_balance_usd": "97500.00"
+    },
+    {
+      "account_id": "acct_spanish",
+      "age_days": 480,
+      "balances": {
+        "USDC": "7000"
+      },
+      "locale": "es",
+      "median_send_usd": "472.00",
+      "name": "Lucía Moreno",
+      "persona_id": "p_spanish",
+      "phone_last4": "9034",
+      "send_count_90d": 6,
+      "story": "Envía USDC a su familia en el extranjero cada mes.",
+      "total_balance_usd": "7000.00"
+    }
+  ],
+  "prices_usd": {
+    "BTC": "95000",
+    "ETH": "3400",
+    "USDC": "1"
+  },
+  "seed": 20261127,
+  "staff": [
+    {
+      "display_name": "Fraud officer A",
+      "role": "fraud_officer",
+      "staff_id": "stf_officer_a"
+    },
+    {
+      "display_name": "Fraud officer B",
+      "role": "fraud_officer",
+      "staff_id": "stf_officer_b"
+    },
+    {
+      "display_name": "Lab admin",
+      "role": "lab_admin",
+      "staff_id": "stf_admin"
+    }
+  ]
+}

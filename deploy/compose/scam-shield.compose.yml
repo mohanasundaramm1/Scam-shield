@@ -1,0 +1,129 @@
+# Integration template: backend/apps/runtime builds are supplied by the parent repo.
+name: marai-scam-shield
+x-go-env: &go-env
+  LAB_MODE: "true"
+  DATABASE_URL: postgres://marai_app:marai_app_lab@postgres:5432/marai?sslmode=disable
+  KAFKA_BROKERS: redpanda:9092
+  REDIS_URL: redis://redis:6379/0
+  KYT_PROVIDER: fake
+  CUSTODY_PROVIDER: fake
+  KYT_FAKE_LATENCY_MS: ${KYT_FAKE_LATENCY_MS:-120}
+  KYT_FAKE_FAIL_RATE: ${KYT_FAKE_FAIL_RATE:-0}
+  CUSTODY_FAKE_FAIL: ${CUSTODY_FAKE_FAIL:-false}
+  LAB_COOLING_OFF_SECONDS: ${LAB_COOLING_OFF_SECONDS:-120}
+  FALLBACK_FORM_AFTER_SECONDS: "30"
+  SIGNING_SCREEN_MAX_AGE_SECONDS: "60"
+  DESTINATION_HMAC_KEY: marai-scam-shield-fixtures-v2
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+x-go: &go
+  build: {context: ../../backend}
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+    redpanda: {condition: service_healthy}
+    redis: {condition: service_healthy}
+x-py-env: &py-env
+  LAB_MODE: "true"
+  AGENTS_DATABASE_URL: postgres://marai_agents:marai_agents_lab@postgres:5432/marai?sslmode=disable
+  KAFKA_BROKERS: redpanda:9092
+  REDIS_URL: redis://redis:6379/0
+  AGENTBRIDGE_URL: http://go-api:8081
+  AGENTBRIDGE_SERVICE_TOKEN: ${AGENTBRIDGE_SERVICE_TOKEN:?Run make lab-config}
+  CONTEXT_TOKEN_PUBLIC_KEY_FILE: /run/keys/context_ed25519.pub
+  MCP_CUSTOMER_URL: http://mcp-customer:8200
+  MODEL_MODE: ${MODEL_MODE:-mock}
+  MOCKMODEL_URL: http://mockmodel:8300
+  MOCKMODEL_RECORD: ${MOCKMODEL_RECORD:-0}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  ANTHROPIC_HAIKU_MODEL: ${ANTHROPIC_HAIKU_MODEL:-}
+  ANTHROPIC_SONNET_MODEL: ${ANTHROPIC_SONNET_MODEL:-}
+  AWS_REGION: ${AWS_REGION:-us-west-2}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+  BEDROCK_HAIKU_MODEL_ID: ${BEDROCK_HAIKU_MODEL_ID:-}
+  BEDROCK_SONNET_MODEL_ID: ${BEDROCK_SONNET_MODEL_ID:-}
+  LANGSMITH_ENABLED: ${LANGSMITH_ENABLED:-false}
+  LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  SUPPORT_PHONE_DISPLAY: "+1 (000) 000-0000"
+x-py: &py
+  build: {context: ../../services/agents}
+  environment: *py-env
+  volumes: ["./keys/context_ed25519.pub:/run/keys/context_ed25519.pub:ro"]
+  depends_on:
+    go-api: {condition: service_healthy}
+    mcp-customer: {condition: service_healthy}
+    mockmodel: {condition: service_healthy}
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_USER: marai, POSTGRES_PASSWORD: marai_lab_only, POSTGRES_DB: marai}
+    volumes: ["pgdata:/var/lib/postgresql/data", "./init.sql:/docker-entrypoint-initdb.d/01-lab.sql:ro"]
+    healthcheck: {test: [CMD, pg_isready, -U, marai], interval: 5s, retries: 10}
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command: [redpanda, start, --mode, dev-container, --kafka-addr, "0.0.0.0:9092", --advertise-kafka-addr, "redpanda:9092"]
+    healthcheck: {test: [CMD, rpk, cluster, health], interval: 5s, retries: 20}
+  redis:
+    image: redis:7.4
+    healthcheck: {test: [CMD, redis-cli, ping], interval: 5s, retries: 10}
+  migrate:
+    build: {context: ../../backend}
+    command: [/app/migrate, up]
+    environment: *go-env
+    depends_on:
+      postgres: {condition: service_healthy}
+  go-api:
+    <<: *go
+    command: [/app/api]
+    environment:
+      <<: *go-env
+      CONTEXT_TOKEN_PRIVATE_KEY_FILE: /run/keys/context_ed25519
+      CONTEXT_TOKEN_PUBLIC_KEY_FILE: /run/keys/context_ed25519.pub
+      AGENTBRIDGE_SERVICE_TOKEN: ${AGENTBRIDGE_SERVICE_TOKEN:?Run make lab-config}
+      ALLOWED_ORIGIN: http://localhost:3000
+      AGENTS_API_URL: http://agents-api:8100
+    volumes: ["./keys/context_ed25519:/run/keys/context_ed25519:ro", "./keys/context_ed25519.pub:/run/keys/context_ed25519.pub:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck: {test: [CMD, /app/healthcheck, "http://localhost:8080/healthz"], interval: 5s, retries: 20}
+  go-worker:
+    <<: *go
+    command: [/app/worker, --role=workflow]
+    environment: *go-env
+  go-signer:
+    <<: *go
+    command: [/app/worker, --role=signer]
+    environment: *go-env
+  mcp-customer:
+    build: {context: ../../services/agents}
+    command: [python, -m, marai_mcp.customer.server]
+    environment:
+      LAB_MODE: "true"
+      GO_INTERNAL_URL: http://go-api:8081
+      CONTEXT_TOKEN_PUBLIC_KEY_FILE: /run/keys/context_ed25519.pub
+    volumes: ["./keys/context_ed25519.pub:/run/keys/context_ed25519.pub:ro"]
+    healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8200/healthz')"], interval: 5s, retries: 20}
+    depends_on:
+      go-api: {condition: service_healthy}
+  agents-api:
+    <<: *py
+    command: [uvicorn, marai_agents.app.api:app, --host, 0.0.0.0, --port, "8100"]
+  agents-worker:
+    <<: *py
+    command: [python, -m, marai_agents.app.worker]
+  mockmodel:
+    build: {context: ../../services/agents, dockerfile: tests/mockmodel/Dockerfile}
+    volumes: ["../../services/agents/tests/mockmodel/recordings:/recordings"]
+    healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8300/healthz')"], interval: 5s, retries: 20}
+  web:
+    build: {context: ../../apps/lab}
+    environment: {NEXT_PUBLIC_API_URL: "http://localhost:8080"}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      go-api: {condition: service_healthy}
+  grafana:
+    image: grafana/otel-lgtm:0.8.1
+    ports: ["127.0.0.1:3001:3000"]
+    profiles: [obs]
+volumes:
+  pgdata: {}

@@ -1,0 +1,22 @@
+PYTHON ?= python3
+COMPOSE = docker compose -f deploy/compose/scam-shield.compose.yml --env-file deploy/compose/.env
+.PHONY: gen check check-integrated test-pack lab-config up stop-signer down
+# In Marai-X, merge these targets into the parent Makefile rather than replacing it.
+gen:
+	$(PYTHON) tools/scamshield/gen_states.py
+	$(PYTHON) tools/scamshield/gen_openapi.py
+	$(PYTHON) tools/scamshield/gen_fixtures.py
+check:
+	$(PYTHON) tools/scamshield/check_pack.py .
+check-integrated:
+	$(PYTHON) tools/scamshield/check_pack.py . --integrated
+test-pack:
+	$(PYTHON) -m unittest discover -s tools/scamshield/tests -v
+lab-config:
+	$(PYTHON) tools/scamshield/lab_config.py
+up:
+	$(COMPOSE) up -d --build
+stop-signer:
+	$(COMPOSE) stop go-signer
+down:
+	$(COMPOSE) down

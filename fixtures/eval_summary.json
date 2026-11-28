@@ -1,0 +1,20 @@
+{
+  "agent_runs": 124,
+  "cases": 156,
+  "categories": {
+    "evasion": 30,
+    "genuine": 40,
+    "known_gap_coached_low": 6,
+    "scam_admit": 20,
+    "scam_coached_high": 10,
+    "scam_coached_tell": 10,
+    "scam_story": 20,
+    "spanish_evasion": 2,
+    "spanish_genuine": 6,
+    "spanish_scam": 12
+  },
+  "genuine_held": 17,
+  "graded_agent_cases": 121,
+  "status": "generated_expectations_not_runtime_results",
+  "vectors": 293
+}
