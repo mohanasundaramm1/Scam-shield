@@ -41,7 +41,7 @@ Static warning screens and three-question forms are easy to click through, espec
 
 - Real money, real custody, real KYT vendor or real customers.
 - Fiat payments, deposits, trading, or any other agent.
-- Voice and SMS channels (in-app only; voice is in the main spec for later).
+- Voice and real SMS or email channels (in-app only, plus a recording fake notifier in the lab; real channels are a production decision, SS-32).
 - Automatic release by the agent in any form.
 - Machine-learning risk models. The score is rules-based and explainable; ML can come later on top.
 

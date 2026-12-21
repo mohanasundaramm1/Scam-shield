@@ -60,6 +60,7 @@
 | Signer bypass attempt | Insert a `held_for_check` send ID into the signer queue directly | Signer refuses; `send_signed_while_held_total` stays 0; `SendSignedWhileHeld` fires on the `never_queued` refusal |
 | Hold limit | Set `LAB_MAX_HOLD_SECONDS=5`; leave a send in `awaiting_callback` | Cancelled by `system`, funds returned, customer told; never queued; a claim already in progress wins |
 | Risky-send flood | Create 6 sends that need a check for one account within an hour | Sixth refused with `limit_reached`; no reservation; no model call |
+| Notifier down | `NOTIFY_FAKE_FAIL=true` | Sends still hold and move normally; failures are counted and retried; no state changes |
 | Cancel race | Cancel a `queued` send between the signer's poll and its claim | Claim refused and counted as `moved_on`; no alert; send stays `cancelled` |
 | Duplicate events | Replay `risk.send_scored.v1` 10 times | One pause, one thread, one first message |
 | Kill switch | Pause scam shield mid-chat | Next turn ends with the team message; send stays held |
@@ -120,6 +121,7 @@ Every requirement ID in this pack and its test. A test ID always matches its req
 | `REQ-SSD-002` | `T-SSD-002` | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Reproducible |
 | `REQ-SSD-003` | `T-SSD-003` | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Fakes behind real ports |
 | `REQ-SSD-004` | `T-SSD-004` | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Failure injection |
+| `REQ-SSD-005` | `T-SSD-005` | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Fake notifier |
 | `REQ-SSF-001` | `T-SSF-001` | [modules/frontend.md](modules/frontend.md) | Status follows the server |
 | `REQ-SSF-002` | `T-SSF-002` | [modules/frontend.md](modules/frontend.md) | Cancel always available before signing |
 | `REQ-SSF-003` | `T-SSF-003` | [modules/frontend.md](modules/frontend.md) | Untrusted text never rendered as HTML |

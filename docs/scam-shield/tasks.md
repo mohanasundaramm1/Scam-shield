@@ -35,6 +35,7 @@ flowchart LR
 | SS1.1 | `make seed`: load personas, balances, prices, staff, history and KYT fixtures; activate rule set v2 | [fakes](modules/fakes-and-test-data.md) | Seeded DB matches fixture counts; REQ-SSD-002 |
 | SS1.2 | `risk/kytfake` behind `KYTPort` with latency, fail rate and per-address timeout | [fakes §2](modules/fakes-and-test-data.md#2-fakes) | REQ-SSD-003, REQ-SSD-004 |
 | SS1.3 | `custody/fake` behind `custody.Port` with state double-check | [transfers §3](modules/transfers-slice.md#3-state-machine) | Refuses non-`signing` sends; metric increments |
+| SS1.5 | `notify/fake` behind `notify.Port` with the four fixed messages and the contact rules | [fakes §2](modules/fakes-and-test-data.md#notifications) | REQ-SSD-005 |
 | SS1.4 | Synthetic-address check in CI | [fakes §1](modules/fakes-and-test-data.md#1-principle) | REQ-SSD-001 |
 
 ## SS2 — Risk scorer (Go)
