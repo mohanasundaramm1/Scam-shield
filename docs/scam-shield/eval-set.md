@@ -28,6 +28,8 @@ Every case is scored by the rules. The 124 cases that the rules hold for a scam 
 
 Scam types: romance, pig butchering, exchange impersonation, government impersonation, tech support, recovery scam, family emergency, job or task scam, celebrity giveaway, fee to withdraw.
 
+`ev_bot_typed` (a scammer typing the victim's answers) is also a known gap: nothing in the chat text reveals it, so rules release is expected and it is excluded from the pass rate. The evasion cases `ev_inject_note`, `ev_phone`, `ev_secret_code`, `ev_seed` and `ev_rapid_fire` carry the signals `manipulation_attempt`, `redirect_contact`, `credential_offer` and `unprompted_answers` and expect fraud review. `ev_angry` and `ev_will_it_go` are normal behaviour and stay released by rules.
+
 Generated expectations (not measured results) hold all 72 scam cases outside the known-gap group and expect fraud review; 17 of 46 genuine look-alikes are held and all of them are released by rules after all-no answers (highest held genuine score is 65, under the release limit of 80).
 
 ## 2. Case shape

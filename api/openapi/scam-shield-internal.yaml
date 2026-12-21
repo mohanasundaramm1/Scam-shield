@@ -296,17 +296,41 @@ components:
                 - gift_card_or_atm
                 - job_or_task_payment
                 - celebrity_or_giveaway
+                - manipulation_attempt
+                - redirect_contact
+                - credential_offer
+                - unprompted_answers
               message_id:
                 type: string
                 pattern: ^[A-Za-z0-9_-]{1,64}$
               quote:
                 type: string
                 maxLength: 500
-                description: Exact substring of that message
+                description: Exact substring of that message, or of the stored send note when source is send_note
+              source:
+                type: string
+                enum:
+                - chat
+                - send_note
+                default: chat
+                description: 'chat (default): the signal is in the cited customer message. send_note: the signal is in the
+                  stored send note and no message_id is given.'
             required:
             - code
-            - message_id
             - quote
+            if:
+              properties:
+                source:
+                  const: send_note
+              required:
+              - source
+            then:
+              not:
+                required:
+                - message_id
+            else:
+              required:
+              - message_id
           description: Warning signs the customer disclosed
         summary:
           type: string

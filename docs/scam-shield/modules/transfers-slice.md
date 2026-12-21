@@ -49,7 +49,7 @@ States and guards are in [workflow](../workflow.md#canonical-state-transitions).
 
 ### Signing guard
 
-`ClaimForSigning` is the only way into `signing`. The fake signer polls `queued` sends every second, calls `ClaimForSigning`, then signs with the fake custody port. A second defence: the fake custody port itself re-reads the send state through `transfers.GetSend` and refuses anything that is not `signing`. Every refusal increments `signer_refusals_total`; only an actual invariant breach increments `send_signed_while_held_total` and raises an alert.
+`ClaimForSigning` is the only way into `signing`. The fake signer polls `queued` sends every second, calls `ClaimForSigning`, then signs with the fake custody port. A second defence: the fake custody port itself re-reads the send state through `transfers.GetSend` and refuses anything that is not `signing`. Every refusal increments `signer_refusals_total{reason}`: `never_queued` for a send in a state that cannot follow `queued` (`scoring`, `held_for_check`, `paused_scam_check`, `fallback_form`, `cooling_off`), `moved_on` for a send that legitimately left `queued` first (cancelled, blocked, `awaiting_callback` after a new warning, or already claimed). A `never_queued` refusal raises the alert, because something upstream offered the signer a send it should never have seen. An actual invariant breach increments `send_signed_while_held_total` and also raises the alert.
 
 ## 4. Data
 

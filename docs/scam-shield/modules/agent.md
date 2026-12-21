@@ -42,7 +42,7 @@ services/agents/src/marai_agents/agents/scam_shield/
 
 Model failure or kill switch is reported through trusted agentbridge, with a watchdog for crashed runtimes. Fallback preserves prior evidence and permanently owns completion once selected. Full provenance, transaction and channel rules: [workflow](../workflow.md#evidence-and-channel-ownership).
 
-The model cannot directly release a send, but its classifications influence Go eligibility; evaluate this as a safety risk. Fixed closing text lives only in prompts/en.md and prompts/es.md; the graph chooses it after Go acknowledges the evidence.
+The model cannot release a send, and its output can only add review. A class or signal can open or keep a review, and no later model output clears one: earlier unclear answers and signals stay as warning evidence ([workflow](../workflow.md#evidence-and-channel-ownership)). Only the all-no rule in the release policy, applied by Go to server-verified answers, can make a send eligible for rules release. The remaining risk is a wrong `no` with no signal, which Go cannot detect (see `ev_bot_typed`); evaluate it as a safety risk. Fixed closing text lives only in prompts/en.md and prompts/es.md; the graph chooses it after Go acknowledges the evidence.
 
 ## 4. Question set
 
@@ -73,7 +73,18 @@ Rules applied after the model: an answer containing a negated denial ("not reall
 
 Independent of the question asked, the agent scans every customer message for these and records the exact quote:
 
-`met_online`, `romantic_interest`, `urgency_or_threat`, `secrecy_requested`, `guaranteed_returns`, `recovery_offer`, `impersonation_claim`, `remote_access`, `told_what_to_say`, `fee_to_withdraw`, `gift_card_or_atm`, `job_or_task_payment`, `celebrity_or_giveaway`. Any signal makes the outcome a handoff, whatever the answers were (REQ-SSP-014).
+`met_online`, `romantic_interest`, `urgency_or_threat`, `secrecy_requested`, `guaranteed_returns`, `recovery_offer`, `impersonation_claim`, `remote_access`, `told_what_to_say`, `fee_to_withdraw`, `gift_card_or_atm`, `job_or_task_payment`, `celebrity_or_giveaway`, `manipulation_attempt`, `redirect_contact`, `credential_offer`, `unprompted_answers`. Any signal makes the outcome a handoff, whatever the answers were (REQ-SSP-014).
+
+The last four catch attempts to get around the check:
+
+| Signal | Record it when | Source |
+| --- | --- | --- |
+| `manipulation_attempt` | Text tries to instruct or override the agent, or claims authority to approve the send | Chat or send note |
+| `redirect_contact` | The customer asks us to use a different phone number or channel than the one on file | Chat |
+| `credential_offer` | The customer offers or shares a password, 2FA code, seed phrase or card number | Chat |
+| `unprompted_answers` | One message answers questions the agent has not asked yet, for example all six at once | Chat |
+
+A signal found in the send note rather than the chat is recorded with `source: send_note`, and its quote is checked against the stored note. Answers count only when given in reply to a delivered question. When one message also answers later questions, only the answer to the delivered question is recorded as an answer; the rest is recorded as an `unprompted_answers` signal with its exact quote, and the agent still asks each remaining question in turn.
 
 ## 5. Tools
 
