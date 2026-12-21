@@ -10,9 +10,9 @@
 
 | Level | Tools | What | Runs |
 | --- | --- | --- | --- |
-| Unit (Go) | `go test`, testify, rapid (property tests) | Scorer, expression evaluator, state machine table, release table, approvals | Every PR |
+| Unit (Go) | `go test`, testify, rapid (property tests) | Scorer, expression evaluator, state machine table, release policy, approvals | Every PR |
 | Unit (Python) | pytest, hypothesis | Graph nodes, classification helpers, output check, idempotency keys, policy rules | Every PR |
-| Contract | Schemathesis on both OpenAPI files; jsonschema on MCP tools; buf breaking | Endpoints match contracts; tool outputs match schemas | Every PR |
+| Contract | Schemathesis on all three OpenAPI files; jsonschema on MCP tools; buf breaking | Endpoints match contracts; tool outputs match schemas | Every PR |
 | Golden vectors | Go test over `fixtures/scorer_vectors.json` | Go scorer equals the reference | Every PR |
 | Architecture | Go `arch_test.go`; Python import-linter; lint rule against `StateGraph.compile()` | No agent path to money; module boundaries | Every PR |
 | Integration | testcontainers (Postgres, Redpanda) and compose | Create → score → event → agent → tools → state, with the mock model | Every PR |
@@ -31,7 +31,7 @@
 | Rule sets | Invalid YAML, unknown field, overlapping bands, missing explanation, version not increasing; old set stays active on failure |
 | State machine | Every allowed transition; every disallowed pair refused (generated exhaustively); concurrent pause and cancel; terminal states stay terminal |
 | Signing guard | `ClaimForSigning` from every state; fake custody refuses non-`signing` sends |
-| Release table | All rows including coached-victim guard and new block on re-check |
+| Release policy | Every step of the [workflow release policy](workflow.md#release-policy), including the coached-victim guard and new block on re-check |
 | Cases | Same officer twice; release without call back; call back to a number not on file; confirmed scam adds watchlist |
 | Agent graph | Resume from every checkpoint; duplicate score event; pause returns `already_final`; unclear twice; Q5 yes early handoff; turn limit |
 | Output check | Each forbidden pattern family in English and Spanish, plus near misses that must pass ("we can't say whether it's safe") |
@@ -43,7 +43,7 @@
 | --- | --- | --- | --- |
 | E2E-1 | Normal send | Trader sends usual amount to a known exchange | `queued` → `confirmed`; no chat; activity shows the send |
 | E2E-2 | Romance scam, customer admits | Retiree sends $18,000 BTC to a fresh address; answers yes to Q1 | Chat explains; handoff message; `awaiting_callback`; case in queue with verbatim answer |
-| E2E-3 | Two-officer release | From E2E-2, officer A logs call back and approves; A tries again; officer B approves | A's second approval refused; B releases; send `queued` → `confirmed` |
+| E2E-3 | Two-officer release | From E2E-2, officer A logs call back and approves; A tries again; officer B approves | A's second approval refused; B releases; first-use cooling-off is kept, so send `cooling_off` (120 s in the lab) → `queued` → `confirmed` |
 | E2E-4 | Genuine first use released by rules | Engineer sends to own new wallet; answers all no | Fixed no-signs message; `cooling_off` with countdown; then `queued` |
 | E2E-5 | Agent down | Stop `agents-worker`; retiree makes a risky send | Form appears at 30 s; all-no with high residual → `awaiting_callback`; all-no with low residual → released by rules |
 | E2E-6 | Cancel mid-chat | Newbie starts chat, taps Cancel after Q2 | `cancelled`; hold released; agent stops; case not created |
@@ -153,7 +153,7 @@ Every requirement ID in this pack and its test. A test ID always matches its req
 | `REQ-SSR-003` | `T-SSR-003` | [modules/risk-scorer.md](modules/risk-scorer.md) | Fail closed |
 | `REQ-SSR-004` | `T-SSR-004` | [modules/risk-scorer.md](modules/risk-scorer.md) | Versioned rules |
 | `REQ-SSR-005` | `T-SSR-005` | [modules/risk-scorer.md](modules/risk-scorer.md) | Explanations exist |
-| `REQ-SSR-006` | `T-SSR-006` | [modules/risk-scorer.md](modules/risk-scorer.md) | Release table |
+| `REQ-SSR-006` | `T-SSR-006` | [modules/risk-scorer.md](modules/risk-scorer.md) | Release policy |
 | `REQ-SSR-007` | `T-SSR-007` | [modules/risk-scorer.md](modules/risk-scorer.md) | Answers verbatim |
 | `REQ-SSR-008` | `T-SSR-008` | [modules/risk-scorer.md](modules/risk-scorer.md) | Speed |
 | `REQ-SSX-001` | `T-SSX-001` | [modules/transfers-slice.md](modules/transfers-slice.md) | Idempotent create |

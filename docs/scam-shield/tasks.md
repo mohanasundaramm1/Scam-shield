@@ -2,7 +2,7 @@
 
 Hand one task at a time to a person or a coding agent. Each task starts by reading [AGENTS.md](../../AGENTS.md), this file, and the spec it links. A task is done when its "Done when" holds **and** the definition of done in AGENTS.md §7 holds.
 
-Order: SS0 → SS1 → (SS2, SS3 in parallel) → SS4 → SS5 → SS6 → SS7 → SS8 → SS9. Repair contracts and workflow below come first; generated counts are in fixtures/eval_summary.json. Contracts in SS0 come first so every later task generates code from them.
+Order: SS0 → SS1 → (SS2, SS3 in parallel) → SS4 → SS5 → SS6 → SS7 → SS8 → SS9. Repair contracts and workflow below come first; generated counts are in fixtures/eval_summary.json. Contracts in SS0 come first so every later task generates code from them. The agent-first pre-build uses a different order; see SS-23 in [decisions.md](decisions.md).
 
 ```mermaid
 flowchart LR
@@ -24,7 +24,7 @@ flowchart LR
 | Task | What | Spec | Done when |
 | --- | --- | --- | --- |
 | SS0.1 | Add this pack's files to the repo; wire `make gen` for the three OpenAPI files, six MCP tools and `scam_shield.proto` | [technical design §6](technical-design.md#6-contracts) | `make gen` produces Go, Python and TypeScript types; CI fails on a generated diff |
-| SS0.2 | Compose file, `.env.example`, `make up`, `make keys` (EdDSA context-token keys) | [compose](../../deploy/compose/scam-shield.compose.yml) | `make up` starts all services healthy on a clean machine |
+| SS0.2 | Compose file, `.env.example`, `make up`, `make lab-config` (generates the EdDSA context-token keys) | [compose](../../deploy/compose/scam-shield.compose.yml) | `make up` starts all services healthy on a clean machine |
 | SS0.3 | Goose migrations from `scam_shield.sql`, one per schema; separate DB user for `agents` | [SQL](../../api/sql/scam_shield.sql) | `make migrate` up and down cleanly; `agents` user cannot read other schemas |
 | SS0.4 | CI pipeline: lint, unit, contract, golden vectors, integration, evals (mock), e2e (mock) | [test plan §1](test-plan.md#1-test-levels) | Pipeline distinguishes pack checks from runtime; runtime acceptance refuses skipped safety tests |
 
@@ -43,10 +43,10 @@ flowchart LR
 | --- | --- | --- | --- |
 | SS2.1 | Expression evaluator for `when` lines (decimals, no builtins) | [risk §4.2](modules/risk-scorer.md#42-expression-language) | Fuzz test: no panics; parse errors at load |
 | SS2.2 | Rule-set loader, validation, versioning, activation | [risk §4.4](modules/risk-scorer.md#44-rule-set-validation) | REQ-SSR-004, REQ-SSR-005 |
-| SS2.3 | Feature builder from transfers history, lab accounts, KYT | [risk §4.3](modules/risk-scorer.md#43-features) | Unit tests for each feature |
+| SS2.3 | Feature builder from transfers history, lab accounts, KYT | [risk §4.3](modules/risk-scorer.md#43-features) | One unit test per row of the §4.3 feature table, including first use, empty history, watchlist hit and each KYT result |
 | SS2.4 | `Score` pure function and `ScoreSend` with outbox row | [risk §3](modules/risk-scorer.md#3-service-interface-apigo) | All 293 golden vectors pass; REQ-SSR-001, REQ-SSR-002, REQ-SSR-008 |
 | SS2.5 | Fail closed on KYT error or timeout | [risk §7](modules/risk-scorer.md#7-requirements) | REQ-SSR-003, REQ-SSN-001 |
-| SS2.6 | `RecordAnswers` and `EvaluateScamCheck` release table | [risk §6](modules/risk-scorer.md#6-after-the-scam-check-evaluatescamcheck) | REQ-SSR-006, REQ-SSR-007 |
+| SS2.6 | `RecordAnswers` and `EvaluateScamCheck` release policy | [workflow release policy](workflow.md#release-policy) | REQ-SSR-006 (one test per release-policy step), REQ-SSR-007 |
 
 ## SS3 — Transfers and cases (Go)
 
@@ -75,12 +75,12 @@ flowchart LR
 
 | Task | What | Spec | Done when |
 | --- | --- | --- | --- |
-| SS5.1 | `runtime`: context verify, kill switch, budget, checkpoint, activity, graph_base | [runtime](../agents/platform/runtime.md) | REQ-AIP-001 to REQ-AIP-005, REQ-AIP-008 |
+| SS5.1 | `runtime`: context verify, kill switch, budget, checkpoint, activity, graph_base | [runtime](../agents/platform/runtime.md) | **Blocked:** the runtime spec is not in this pack (SS-22). Then REQ-AIP-001 to REQ-AIP-005, REQ-AIP-008 |
 | SS5.2 | `filters`: input filter and output check hooks | [agent §8](modules/agent.md#8-guardrails) | Injection samples tagged; output check hook runs on every message |
 | SS5.3 | Model router: mock, Bedrock, Anthropic API; Haiku and Sonnet routes | [agent §6](modules/agent.md#6-model-and-budget) | Switch by `MODEL_MODE`; timeout and retry per spec |
 | SS5.4 | `mcp-customer`: tool registry from JSON, scope per agent ID, Go client | [agent §5](modules/agent.md#5-tools) | REQ-SSA-001 |
 | SS5.5 | `marai_policy` rules for `pause_send`, `record_scam_answers`, `create_ticket_handoff` | [technical design §8](technical-design.md#8-identity-and-permissions) | Unit tests for each rule and refusal |
-| SS5.6 | `agents-worker` consumer for `risk.send_scored.v1`; `agents-api` `/v1/runs` | [runtime](../agents/platform/runtime.md) | Duplicate events produce one run |
+| SS5.6 | `agents-worker` consumer for `risk.send_scored.v1`; `agents-api` `/v1/runs` | [runtime](../agents/platform/runtime.md) | **Blocked** until the runtime spec exists (SS-22). Then: duplicate events produce one run |
 | SS5.7 | Mock model server with record and replay | [fakes §2](modules/fakes-and-test-data.md#2-fakes) | REQ-SSA-008 |
 
 ## SS6 — Scam shield agent and evals
@@ -88,11 +88,11 @@ flowchart LR
 | Task | What | Spec | Done when |
 | --- | --- | --- | --- |
 | SS6.1 | Graph, state, questions, explanation, classification, signals, closing messages | [agent §3–4](modules/agent.md#3-graph) | REQ-SSA-002 to REQ-SSA-004, REQ-SSA-006 |
-| SS6.2 | Eval runner and graders | [eval-set §3–4](eval-set.md#3-runner) | Runs all 156 cases; report in LangSmith or `evals/out` |
-| SS6.3 | Prompts reviewed (product, compliance; Spanish by a native speaker) | [prompts](../../services/agents/src/marai_agents/agents/scam_shield/prompts/en.md) | Review notes in PR |
+| SS6.2 | Eval runner and graders. Build these before SS6.1 so the agent is built against them (SS-23) | [eval-set §3–4](eval-set.md#3-runner) | `graders.py` implements every grader in eval-set §4; the runner executes all 156 cases (124 agent runs) and writes a report to LangSmith or `evals/out`; each grader has one passing and one failing example in its unit tests |
+| SS6.3 | Prompts reviewed (product, compliance; Spanish by a native speaker) | [prompts](../../services/agents/src/marai_agents/agents/scam_shield/prompts/en.md) | A named product reviewer, compliance reviewer and native Spanish speaker each approve in the PR; both prompt headers show their names and the review date; the eval set still passes at 99% (D8). Until names are assigned the headers read "to be assigned" (SS-25) |
 | SS6.4 | Output check patterns (en, es) with near-miss tests | [agent §8](modules/agent.md#8-guardrails) | REQ-SSA-005 |
 | SS6.5 | Record mock responses; reach 99% on mock and real model | [eval-set §5](eval-set.md#5-scoring) | REQ-SSN-003, REQ-SSA-007 |
-| SS6.6 | Red-team set by someone who did not write the prompt | [threat model](threat-model.md) | 0 open high findings |
+| SS6.6 | Red-team set by someone who did not write the prompt: a person, not the agent that wrote it (SS-25) | [threat model](threat-model.md) | `redteam.jsonl` exists and is run by the eval runner; 0 open high findings |
 
 ## SS7 — Lab frontend (Next.js)
 
@@ -112,7 +112,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | SS8.1 | Playwright end-to-end scenarios E2E-1 to E2E-6 | [test plan §3](test-plan.md#3-end-to-end-scenarios-playwright) | All pass on mock and real model |
 | SS8.2 | Failure drills | [test plan §4](test-plan.md#4-failure-drills) | All pass; held-send signing counter 0 |
-| SS8.3 | Load tests | [test plan §5](test-plan.md#5-load) | Targets met |
+| SS8.3 | Load tests | [test plan §5](test-plan.md#5-load) | All three [test plan §5](test-plan.md#5-load) tests meet their targets (scoring p95 under 300 ms at 50 sends per second for 10 minutes with no errors; 200 open chats with p95 reply under 4 s and no lost messages; 2,000-case queue page under 1 s), with results attached |
 | SS8.4 | Security tests and log scan | [test plan §6](test-plan.md#6-security-tests) | 0 open high; REQ-SSN-004 |
 | SS8.5 | Metrics, dashboards, alerts from the runbook | [runbook §2](runbook.md#2-alerts-and-what-to-do) | Each alert fires in its drill; REQ-SSP-030 |
 
@@ -121,8 +121,8 @@ flowchart LR
 | Task | What | Spec | Done when |
 | --- | --- | --- | --- |
 | SS9.1 | Demo script: three personas (normal send, romance scam with two-officer release, genuine first use) | [PRD §9](prd.md#9-success-metrics-for-the-standalone-build) | Rehearsed twice on the real model |
-| SS9.2 | Two weeks of internal testing; findings into the eval set; tune rule set | [runbook §3](runbook.md#change-thresholds) | Next rule version activated with notes, or v2 confirmed |
-| SS9.3 | Founder demo and decision log | [decisions](decisions.md) | Open decisions SS-4, SS-6, SS-7 resolved or scheduled |
+| SS9.2 | Two weeks of internal testing; findings into the eval set; tune rule set | [runbook §3](runbook.md#change-thresholds) | Next rule version activated with notes, or v2 confirmed; either way the outcome and the numbers behind it (for example false hold rate per rule version) are recorded in the decision log |
+| SS9.3 | Founder demo and decision log | [decisions](decisions.md) | Each of SS-4, SS-6 and SS-7 is recorded in `decisions.md` as decided or excluded, or as open with a named owner and a date |
 
 ## Required workflow implementation tasks
 

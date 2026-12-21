@@ -19,7 +19,7 @@ All addresses in fixtures are **synthetic** and on **test networks** (`bitcoin-t
 | KYT vendor (`risk/kytfake`) | `risk.KYTPort` | Looks up the address in `fixtures/kyt_addresses.json`; unknown addresses are `low` | Env `KYT_FAKE_LATENCY_MS` (default 120); `KYT_FAKE_FAIL_RATE` (0–1) to drill fail-closed; per-address `force_timeout` |
 | Custody signer (`custody/fake`) | `custody.Port` | Signs `signing` sends after 2 s and moves them to `submitted`, then `confirmed` after 5 s; double-checks state before signing | `CUSTODY_FAKE_FAIL` to force `failed` |
 | Accounts and history (`lab` schema) | Read by `risk/features.go` and `transfers.ListSends` | Seeded from `fixtures/personas.json` and `fixtures/send_history.json` | Lab panel can add a "security change" or "fiat deposit" event to a persona |
-| Price table | `marketdata` stub | Fixed USD prices from `fixtures/personas.json` → `prices` | Editable in lab |
+| Price table | `marketdata` stub | Fixed USD prices from `fixtures/personas.json` → `prices_usd` | Editable in lab |
 | Mock model | `mockmodel` HTTP server (Bedrock and Anthropic Messages shapes) | Replays recorded responses per case and turn; unknown scenarios/prompts fail explicitly | `MOCKMODEL_RECORD=1` records from the real model to refresh recordings |
 | Staff identity | Lab login | Two officers and one admin seeded | — |
 

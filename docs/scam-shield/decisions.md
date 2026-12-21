@@ -10,7 +10,7 @@ Decisions made for this build, and changes this pack makes to the main spec pack
 | SS-4 | **Release limit**: residual score 80 or more goes to fraud review even when every answer is no | Decided for lab | Guards against coached victims. Tune with lab data; lower means more reviews, higher means more coached scams released. |
 | SS-5 | **Cooling-off in the lab**: 120 seconds instead of 24 hours (`LAB_COOLING_OFF_SECONDS`) | Decided for lab | Lets testers see the whole flow. Production keeps 24 h (REQ-XFR-001). |
 | SS-6 | **Age is not a scoring factor** | Excluded from this build | Seniors lose the most, but age-based treatment raises fair-treatment concerns. Ask counsel; the rule engine can add it later as a factor if approved. |
-| SS-7 | **Who staffs the fraud queue in testing** | Open | Lab: the tester plays both officers. Before real customers: named fraud staff and hours (support-hours decision: business hours, money cases same day). |
+| SS-7 | **Who staffs the fraud queue in testing** | Open (blocks production) | Lab: the tester plays both officers. Before real customers: named fraud staff and hours (support-hours decision: business hours, money cases same day). Owner: to be assigned. |
 | SS-8 | **Six questions** (adds Q5 remote access and Q6 coaching to the main spec's four) | Decided | Remote access and coaching are the two ways scammers defeat a check. |
 | SS-9 | **Disclosed signals override answers** | Decided | Victims often answer no and then describe the scam. |
 | SS-10 | **Fallback after 30 s** without pause or active-processing progress, or immediately on reported failure | Decided | The customer always gets a path; protection never depends on the model. |
@@ -26,8 +26,8 @@ Decisions made for this build, and changes this pack makes to the main spec pack
 | `docs/agents/features/scam-shield.md` | Graph per SS-1; tool scope adds `record_scam_answers` (SS-2); budget per SS-3; incremental evidence v2; questions per SS-8 |
 | `docs/tasks/E24.md` | E24.10 tool list adds `record_scam_answers`; E24.11 eval set size 156 cases |
 | `docs/platform/transfers.md` | `get_send_history` endpoint per SS-12; add `held_for_check`, `fallback_form` states |
-| `docs/platform/risk.md` | `record_scam_answers` endpoint; release table; rule-set versioning |
-| `api/mcp/tools/` | Replace `pause_send.json`, `get_send_score.json`, `get_send_history.json`; add `record_scam_answers.json` |
+| `docs/platform/risk.md` | `record_scam_answers` endpoint; release policy; rule-set versioning |
+| `api/mcp/tools/` | Replace `pause_send.json`, `get_send_score.json`, `get_send_history.json`, `check_address_risk.json` (v2, input is `send_id` only); add `record_scam_answers.json` |
 
 ## Repair decisions (lab v2)
 
@@ -36,5 +36,9 @@ Decisions made for this build, and changes this pack makes to the main spec pack
 - SS-17: Append evidence per reply; Go creates review cases atomically. Q5 early completion records only observed answers.
 - SS-18: Fallback owns completion once selected. A late initial agent exits.
 - SS-19: Queue warnings are an attribute of queued; canonical transitions live in `config/risk/send_states.json`.
-- SS-20: API and evidence tools are v2; regenerate clients together. Seeded lab reset is required for v1 fixture/reference migration. Main-pack consumers must update incompatible tool versions explicitly.
+- SS-20: Tool versions: `get_send_score`, `check_address_risk` and `record_scam_answers` are 2.0.0; `pause_send` and `get_send_history` are 1.1.0; `create_ticket_handoff` is 1.0.0. Regenerate clients together. Seeded lab reset is required for v1 fixture/reference migration. Main-pack consumers must update incompatible tool versions explicitly.
 - SS-21: Lab signing freshness is 60 s with cache bypass; production policy requires separate validation. Model-derived classifications remain a safety risk despite no direct release tool.
+- SS-22: Pre-build scope. This pack includes a local agent runtime layer (LangGraph, with its own short spec) and a Go stand-in that follows the three OpenAPI contracts and the workflow rules. Both are test doubles; the real runtime and Go backend replace them later. SS5.1 and SS5.6 stay blocked until the runtime spec exists.
+- SS-23: Agent-first build order: review fixes, then graders (SS6.2), local runtime, Go stand-in, English agent, Spanish agent, real-model runs. Each PR is about 500 lines of hand-written change and is peer reviewed before the next starts. AI coding agents may build supporting pieces and propose spec changes, but never edit a fixture or eval case to make a test pass; any contract change is flagged for a person to review.
+- SS-24: Open for production: whether every staff release needs two approvals, or only larger or riskier sends (for example by amount or signal). The lab keeps two approvals for every release. Decide with compliance before real customers.
+- SS-25: Reviewers and red-team authorship. The product, compliance and Spanish reviewers are to be assigned, and the prompt headers say so until then. A person, not the agent that wrote the prompt, writes the red-team set.
