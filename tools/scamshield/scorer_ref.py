@@ -221,3 +221,18 @@ def after_check(residual, any_flag, first_use, rules=None, *, kyt_risk="low", bl
         return "awaiting_callback"
     if kyt_risk != "low": raise ValueError("unknown KYT risk")
     return "cooling_off" if first_use else "queued"
+
+
+SEVERE_SIGNALS = {"remote_access", "told_what_to_say"}
+
+
+def staff_release_target(first_use, signals, callbacks, *, gap_seconds=600):
+    """Where a staff release goes once two officers approve, or why it is refused.
+
+    callbacks: times in seconds of successful callbacks (phone on file, reached, genuine_confirmed), oldest first.
+    A severe signal needs a second callback at least gap_seconds after the first and always goes through cooling-off.
+    """
+    severe = bool(SEVERE_SIGNALS & set(signals))
+    if severe and (len(callbacks) < 2 or callbacks[-1] - callbacks[0] < gap_seconds):
+        return "callback_required"
+    return "cooling_off" if first_use or severe else "queued"

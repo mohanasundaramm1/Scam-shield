@@ -32,12 +32,13 @@ Give fraud officers one place to see every send that needs a person, record the 
 4. A customer cancel closes the case automatically with outcome `customer_cancelled`.
 5. SLA in the lab: security urgency 15 minutes; shown on the queue with a timer. Production target follows the support hours decision (business hours, money cases same day).
 6. The agent summary on the case is shown as untrusted text (it came from a model that read customer text) and is never rendered as HTML.
+7. Severe signals: when `remote_access` or `told_what_to_say` is recorded, release needs two successful callbacks at least `LAB_SECOND_CALLBACK_MIN_GAP_SECONDS` apart (lab default 600; production value is a compliance decision), and both approvals must come after the second callback. Without it, `Approve` is refused with `callback_required`. The send then goes to `cooling_off` even for a known address. Reference: `staff_release_target` in `tools/scamshield/scorer_ref.py`.
 
 ## 4. Case detail contents
 
 | Section | Content |
 | --- | --- |
-| Header | Case ID, urgency, SLA timer, state, persona or customer name |
+| Header | Case ID, urgency, SLA timer, state, persona or customer name; a "second callback required" notice with the earliest time it can be logged, when a severe signal is recorded |
 | Send | Asset, amount, USD value, destination ref, first use, note (escaped) |
 | Score | Score, band, reason codes, rule set version, KYT result |
 | Scam check | Each question, the verbatim answer, classification, any disclosed signal with the quote that triggered it |
@@ -55,3 +56,4 @@ Give fraud officers one place to see every send that needs a person, record the 
 | REQ-SSC-003 | Call back required | Release refused without a successful call back to the phone on file | T-SSC-003 |
 | REQ-SSC-004 | Confirmed scam feeds the watchlist | Reject with `confirmedScam` adds the address; a new send to it is blocked | T-SSC-004 |
 | REQ-SSC-005 | Answers shown verbatim and escaped | Case page shows the exact text; HTML in answers renders as text | T-SSC-005 |
+| REQ-SSC-006 | Severe signals need a second callback | With `remote_access` or `told_what_to_say` recorded, approval is refused with `callback_required` until a second successful callback at least the configured gap after the first; the send then goes to `cooling_off` even for a known address | T-SSC-006 |

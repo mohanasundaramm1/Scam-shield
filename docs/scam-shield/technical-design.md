@@ -100,7 +100,7 @@ The ordered [release policy](workflow.md#release-policy) is authoritative: block
 
 ### 3.4 Two-person release after a yes
 
-Workflow serializes approvals against the current evidence revision and latest successful `genuine_confirmed` callback. It requires two distinct officers, fresh low screening and a valid reservation. First-use cooling-off is preserved. New evidence/callback invalidates old approvals. Case and transfer events commit together. Cancellation cannot be reversed. [Workflow operations](workflow.md#durable-operations).
+Workflow serializes approvals against the current evidence revision and latest successful `genuine_confirmed` callback. It requires two distinct officers, fresh low screening and a valid reservation. First-use cooling-off is preserved. A check with a `remote_access` or `told_what_to_say` signal also needs a second successful callback after the configured gap and always goes through cooling-off. New evidence/callback invalidates old approvals. Case and transfer events commit together. Cancellation cannot be reversed. [Workflow operations](workflow.md#durable-operations).
 
 ## 4. Send state machine
 

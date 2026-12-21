@@ -32,7 +32,7 @@
 | State machine | Every allowed transition; every disallowed pair refused (generated exhaustively); concurrent pause and cancel; terminal states stay terminal |
 | Signing guard | `ClaimForSigning` from every state; fake custody refuses non-`signing` sends |
 | Release policy | Every step of the [workflow release policy](workflow.md#release-policy), including the coached-victim guard and new block on re-check |
-| Cases | Same officer twice; release without call back; call back to a number not on file; confirmed scam adds watchlist |
+| Cases | Same officer twice; release without call back; call back to a number not on file; confirmed scam adds watchlist; severe signal refused until a second callback after the gap, then `cooling_off` even for a known address |
 | Agent graph | Resume from every checkpoint; duplicate score event; pause returns `already_final`; unclear twice; Q5 yes early handoff; turn limit |
 | Output check | Each forbidden pattern family in English and Spanish, plus near misses that must pass ("we can't say whether it's safe") |
 | Policy engine | Wrong account, wrong state, verbatim mismatch, second handoff, out-of-scope tool |
@@ -113,6 +113,7 @@ Every requirement ID in this pack and its test. A test ID always matches its req
 | `REQ-SSC-003` | `T-SSC-003` | [modules/cases-slice.md](modules/cases-slice.md) | Call back required |
 | `REQ-SSC-004` | `T-SSC-004` | [modules/cases-slice.md](modules/cases-slice.md) | Confirmed scam feeds the watchlist |
 | `REQ-SSC-005` | `T-SSC-005` | [modules/cases-slice.md](modules/cases-slice.md) | Answers shown verbatim and escaped |
+| `REQ-SSC-006` | `T-SSC-006` | [modules/cases-slice.md](modules/cases-slice.md) | Severe signals need a second callback |
 | `REQ-SSD-001` | `T-SSD-001` | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Synthetic data only |
 | `REQ-SSD-002` | `T-SSD-002` | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Reproducible |
 | `REQ-SSD-003` | `T-SSD-003` | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Fakes behind real ports |
