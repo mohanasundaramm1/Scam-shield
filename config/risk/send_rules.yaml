@@ -1,4 +1,4 @@
-# Send scoring rules, version 1 (lab starting point).
+# Send scoring rules, version 2 (lab starting point).
 # Loaded by backend/internal/modules/risk/rules. Validated against the schema in
 # docs/scam-shield/modules/risk-scorer.md section 4. Every score stores `version` and `sha256` of this body.
 # Amounts are USD decimal strings. Never put floats here.

@@ -43,6 +43,7 @@ States and guards are in [workflow](../workflow.md#canonical-state-transitions).
 | --- | --- |
 | `held_for_check` | Moves to `paused_scam_check`; returns `paused` |
 | `paused_scam_check` (same idempotency key or not) | No change; returns `paused` |
+| `scoring` | No change; refused with `not_allowed`. The agent starts only after the score event, so this is an early or duplicate trigger and the caller retries later |
 | `fallback_form` | No change; returns `already_final`; the form owns completion |
 | Any terminal state, `awaiting_callback`, `cooling_off`, `queued`, `signing`, `submitted` | No change; returns `already_final` |
 
