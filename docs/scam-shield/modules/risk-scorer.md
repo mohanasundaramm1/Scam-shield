@@ -121,7 +121,7 @@ Version activation rejects non-increasing versions, duplicate/unknown codes, neg
 | REQ-SSR-003 | Fail closed | KYT error or timeout returns route `held_for_check` with code `scorer_unavailable` | T-SSR-003 |
 | REQ-SSR-004 | Versioned rules | Each score stores version and sha256; activating an invalid rule set is refused and the old one stays active | T-SSR-004 |
 | REQ-SSR-005 | Explanations exist | Every reason code that can be produced has an `en` and `es` explanation | T-SSR-005 |
-| REQ-SSR-006 | Release table | All rows of section 6 tested, including the coached-victim guard | T-SSR-006 |
+| REQ-SSR-006 | Release policy | Every step of the [workflow release policy](../workflow.md#release-policy) is tested, including the coached-victim guard | T-SSR-006 |
 | REQ-SSR-007 | Answers verbatim | Stored answer text equals the customer's message text byte for byte | T-SSR-007 |
 | REQ-SSR-008 | Speed | `ScoreSend` p95 under 50 ms excluding KYT; end to end under 300 ms p95 with the fake | T-SSR-008 |
 

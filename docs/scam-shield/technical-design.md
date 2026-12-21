@@ -152,6 +152,7 @@ Tables by owning module (full DDL in [scam_shield.sql](../../api/sql/scam_shield
 | `lab` | `accounts`, `account_events` | Personas: balance, account age, security changes, devices |
 | `transfers` | `reservations`, `signing_attempts`, `authorizations` | Money lifecycle and recoverable signing |
 | `platform` | `jobs`, `idempotency`, `inbox`, `agent_runs` | Recovery, replay, ordered processing |
+| `platform` | `threads`, `thread_messages` | Chat threads and the customer and agent messages in each |
 | `platform` | `outbox` | Transactional outbox rows with stable event IDs |
 | `agents` | LangGraph checkpoints | Owned by the agent service, separate DB user |
 

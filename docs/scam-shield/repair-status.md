@@ -36,5 +36,14 @@ The v2 pack repairs specifications, schemas, generated fixtures and reference to
 - Regenerated all three OpenAPI documents, canonical state artifacts, 293 score vectors and 156 scenarios.
 - All 26 pack regression tests passed, including scenario reconstruction and inline-warning output parity.
 - Docker Compose configuration validation passed with a placeholder service token; no services were started.
-- The pack checker reports one blocker: `openapi-spec-validator` is unavailable. Dependency installation was blocked by network access. Full OpenAPI validation remains pending.
+- The pack checker reported one blocker: `openapi-spec-validator` was unavailable. Dependency installation was blocked by network access. Resolved in the 2026-12-09 run below.
 - PostgreSQL execution and application integration tests remain pending; configuration validation does not establish runtime readiness.
+
+### Local verification — 2026-12-09
+
+- Ran `make gen check test-pack` on a copy of the pack with the declared validators installed (PyYAML 6.0.3, jsonschema 4.25.1, openapi-spec-validator 0.7.2).
+- Regeneration produced no change to any committed file: 293 score vectors and 156 cases (124 agent runs).
+- `make check` reported 0 findings (65 requirements, 6 tools, 3 OpenAPI documents, 13 states). All three OpenAPI documents validate.
+- All 26 pack regression tests passed.
+- `make check-integrated` fails with 17 findings, as expected: it needs the parent repository's files (10 broken links and 7 missing dependencies), which are not part of this pack.
+- Runtime integration, end-to-end, live-model and drill results are still pending.

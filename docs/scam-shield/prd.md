@@ -174,6 +174,11 @@ Priority: P0 is required for the standalone demo; P1 is required before real cus
 | Reason codes teach scammers the rules | Scammers coach around them | Customer sees plain explanations, never weights, thresholds or exact rules |
 | Using age as a risk factor | Fair-treatment and discrimination concerns | Age is not a scoring factor in this build; open decision SS-6 |
 
-## 12. Open decisions
+## 12. Open decisions and later reviews
 
-See [decisions.md](decisions.md): SS-4 (production release-limit calibration), SS-6 (future age-policy review), SS-7 (who staffs the fraud queue in testing).
+See [decisions.md](decisions.md):
+
+- SS-4 (release limit): decided for the lab; production calibration is still to do.
+- SS-6 (age as a scoring factor): excluded from this build; revisit with counsel.
+- SS-7 (who staffs the fraud queue): open for the lab and blocks production; owner to be assigned.
+- SS-24 (two approvals for every release, or only larger or riskier sends): open for production.
