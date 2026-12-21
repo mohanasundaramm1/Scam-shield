@@ -35,7 +35,7 @@ sys.path.insert(0,str(ROOT/'tools/scamshield'))
 import yaml
 from jsonschema import Draft202012Validator
 from addresses import synth_address, valid_address, destination_ref, LAB_HMAC_KEY, polymod, expand
-from scorer_ref import load_rules, score, after_check, band_for, _compile, validate_rules
+from scorer_ref import load_rules, score, after_check, band_for, _compile, validate_rules, staff_release_target
 
 
 def load(rel): return json.loads((ROOT/rel).read_text())
@@ -171,6 +171,29 @@ class StructureTests(unittest.TestCase):
         for service in c.values():
             for port in service.get('ports',[]):self.assertTrue(port.startswith('127.0.0.1:'),port)
         self.assertIn('go-signer',c)
+
+class StaffReleaseTests(unittest.TestCase):
+    def test_ordinary_signal_keeps_first_use_rule(self):
+        self.assertEqual(staff_release_target(False,['met_online'],[0]),'queued')
+        self.assertEqual(staff_release_target(True,['met_online'],[0]),'cooling_off')
+    def test_severe_signal_needs_second_callback_after_the_gap(self):
+        for sig in ('remote_access','told_what_to_say'):
+            with self.subTest(signal=sig):
+                self.assertEqual(staff_release_target(False,[sig],[0]),'callback_required')
+                self.assertEqual(staff_release_target(False,[sig],[0,599]),'callback_required')
+                self.assertEqual(staff_release_target(False,[sig],[0,600]),'cooling_off')
+                self.assertEqual(staff_release_target(True,[sig],[0,600]),'cooling_off')
+    def test_gap_is_configurable(self):
+        self.assertEqual(staff_release_target(False,['remote_access'],[0,5],gap_seconds=5),'cooling_off')
+        self.assertEqual(staff_release_target(False,['remote_access'],[0,4],gap_seconds=5),'callback_required')
+    def test_state_contract_never_queues_a_severe_release(self):
+        guards={(t['source'],t['target']):t['guard'] for t in load('config/risk/send_states.json')['transitions']}
+        self.assertIn('no_severe_signal',guards[('awaiting_callback','queued')])
+        self.assertNotIn('no_severe_signal',guards[('awaiting_callback','cooling_off')])
+    def test_gap_setting_is_in_compose_and_env_example(self):
+        self.assertIn('LAB_SECOND_CALLBACK_MIN_GAP_SECONDS: ${LAB_SECOND_CALLBACK_MIN_GAP_SECONDS:-600}',(ROOT/'deploy/compose/scam-shield.compose.yml').read_text())
+        self.assertIn('LAB_SECOND_CALLBACK_MIN_GAP_SECONDS=600',(ROOT/'deploy/compose/.env.example').read_text().splitlines())
+
 
 class SignalTests(unittest.TestCase):
     NEW={'manipulation_attempt','redirect_contact','credential_offer','unprompted_answers'}

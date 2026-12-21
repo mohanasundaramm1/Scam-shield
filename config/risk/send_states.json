@@ -283,7 +283,7 @@
       "actors": [
         "staff"
       ],
-      "guard": "two_current_approvals_callback_and_fresh_low_screening"
+      "guard": "two_current_approvals_callbacks_fresh_low_screening_known_address_no_severe_signal"
     },
     {
       "source": "awaiting_callback",
@@ -291,7 +291,7 @@
       "actors": [
         "staff"
       ],
-      "guard": "two_current_approvals_callback_and_fresh_low_screening"
+      "guard": "two_current_approvals_callbacks_and_fresh_low_screening"
     },
     {
       "source": "cooling_off",

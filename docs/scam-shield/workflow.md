@@ -17,7 +17,7 @@ Residual features are rebuilt at evaluation, excluding the current send, under t
 
 KYT cache is allowed for informational reads for ten minutes. Evaluation, staff release, cooling-off expiry and signing claim bypass it. A signing authorization expires after 60 seconds in the lab, binds the send version, evidence revision, rule hash and screening result, and is invalidated by new evidence or a local watchlist/policy change. Production freshness is a separate approval gate. The atomic claim rechecks those bindings. Vendor findings that change after a fresh screen remain a documented residual risk.
 
-Staff release requires the latest callback to be reached at the trusted phone on file, outcome `genuine_confirmed`, and two different authorized officers approving the current evidence revision. New evidence or another callback invalidates old approvals. Staff cannot release on medium/unavailable/prohibited screening. First-use cooling-off is preserved; no staff waiver in this slice. Callback approval ends the active check only after all accepted customer messages have been processed and reviewed.
+Staff release requires the latest callback to be reached at the trusted phone on file, outcome `genuine_confirmed`, and two different authorized officers approving the current evidence revision. New evidence or another callback invalidates old approvals. Staff cannot release on medium/unavailable/prohibited screening. First-use cooling-off is preserved; no staff waiver in this slice. A check with a `remote_access` or `told_what_to_say` signal is severe: its scammer may be watching the screen or coaching the answers, so one callback is weaker proof. Release then also needs two successful callbacks (phone on file, reached, `genuine_confirmed`), the second at least `LAB_SECOND_CALLBACK_MIN_GAP_SECONDS` (lab default 600) after the first, with both approvals given after the second callback, and the send always goes through cooling-off, even to a known address. Without the second callback, approval is refused with `callback_required`. Callback approval ends the active check only after all accepted customer messages have been processed and reviewed.
 
 ## Module ownership
 
@@ -120,8 +120,8 @@ Chat, approval notes, callbacks, blocked outputs and model summaries are restric
 | `awaiting_callback` | `blocked` | rules | `current_prohibited_destination` |
 | `cooling_off` | `blocked` | rules | `current_prohibited_destination` |
 | `queued` | `blocked` | rules | `current_prohibited_destination` |
-| `awaiting_callback` | `queued` | staff | `two_current_approvals_callback_and_fresh_low_screening` |
-| `awaiting_callback` | `cooling_off` | staff | `two_current_approvals_callback_and_fresh_low_screening` |
+| `awaiting_callback` | `queued` | staff | `two_current_approvals_callbacks_fresh_low_screening_known_address_no_severe_signal` |
+| `awaiting_callback` | `cooling_off` | staff | `two_current_approvals_callbacks_and_fresh_low_screening` |
 | `cooling_off` | `queued` | system | `timer_expired_and_fresh_low_screening` |
 | `cooling_off` | `awaiting_callback` | rules | `new_warning_or_medium_screening` |
 | `queued` | `awaiting_callback` | rules | `new_warning_or_medium_screening` |
