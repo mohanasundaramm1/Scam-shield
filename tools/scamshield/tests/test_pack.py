@@ -172,6 +172,17 @@ class StructureTests(unittest.TestCase):
             for port in service.get('ports',[]):self.assertTrue(port.startswith('127.0.0.1:'),port)
         self.assertIn('go-signer',c)
 
+class NotifierTests(unittest.TestCase):
+    def test_four_moments_have_no_links_and_config_is_present(self):
+        t=(ROOT/'docs/scam-shield/modules/fakes-and-test-data.md').read_text()
+        sec=t.split('### Notifications')[1].split('## 3. Personas')[0]
+        rows=[l for l in sec.splitlines() if l.startswith('| ') and '"' in l]
+        self.assertEqual(len(rows),4)
+        for r in rows:self.assertNotRegex(r,r'https?://|www\.')
+        self.assertIn('NOTIFY_PROVIDER: fake',(ROOT/'deploy/compose/scam-shield.compose.yml').read_text())
+        self.assertIn('NOTIFY_FAKE_FAIL=false',(ROOT/'deploy/compose/.env.example').read_text().splitlines())
+
+
 class LogScanTests(unittest.TestCase):
     def test_restricted_columns_come_from_the_sql(self):
         from logscan import restricted_fields
