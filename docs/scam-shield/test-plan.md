@@ -58,6 +58,8 @@
 | Model down | `MODEL_MODE=bedrock` with no credentials | Sends stay held; forms shown; no customer sees an error page |
 | Agent crash mid-chat | Kill `agents-api` while processing Q3 | Durable message/evidence resumes idempotently or watchdog selects fallback; no lost warning, one case |
 | Signer bypass attempt | Insert a `held_for_check` send ID into the signer queue directly | Signer refuses; `send_signed_while_held_total` stays 0; `SendSignedWhileHeld` fires on the `never_queued` refusal |
+| Hold limit | Set `LAB_MAX_HOLD_SECONDS=5`; leave a send in `awaiting_callback` | Cancelled by `system`, funds returned, customer told; never queued; a claim already in progress wins |
+| Risky-send flood | Create 6 sends that need a check for one account within an hour | Sixth refused with `limit_reached`; no reservation; no model call |
 | Cancel race | Cancel a `queued` send between the signer's poll and its claim | Claim refused and counted as `moved_on`; no alert; send stays `cancelled` |
 | Duplicate events | Replay `risk.send_scored.v1` 10 times | One pause, one thread, one first message |
 | Kill switch | Pause scam shield mid-chat | Next turn ends with the team message; send stays held |
@@ -166,6 +168,8 @@ Every requirement ID in this pack and its test. A test ID always matches its req
 | `REQ-SSX-006` | `T-SSX-006` | [modules/transfers-slice.md](modules/transfers-slice.md) | Concurrency safe |
 | `REQ-SSX-007` | `T-SSX-007` | [modules/transfers-slice.md](modules/transfers-slice.md) | Audit trail |
 | `REQ-SSX-008` | `T-SSX-008` | [modules/transfers-slice.md](modules/transfers-slice.md) | Fallback timer |
+| `REQ-SSX-009` | `T-SSX-009` | [modules/transfers-slice.md](modules/transfers-slice.md) | Hold limit |
+| `REQ-SSX-010` | `T-SSX-010` | [modules/transfers-slice.md](modules/transfers-slice.md) | Risky-send rate limit |
 <!-- TRACEABILITY:END -->
 
 ## Repair regression and runtime acceptance

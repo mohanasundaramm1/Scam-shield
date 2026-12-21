@@ -16,6 +16,7 @@ except ImportError as exc:
     raise SystemExit(f'Missing validation dependency: {exc}. Install tools/scamshield/requirements.txt')
 from addresses import valid_address, destination_ref, synth_address
 from scorer_ref import load_rules, score
+from logscan import restricted_fields, scan
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('root',nargs='?',default='.')
@@ -102,6 +103,7 @@ require(docs['scam-shield-app.yaml']['components']['schemas']['SendState']['enum
 for script in ('gen_states.py','gen_openapi.py','gen_fixtures.py'):
     run=subprocess.run([sys.executable,str(R/'tools/scamshield'/script),'--check'],cwd=R,capture_output=True,text=True)
     require(run.returncode==0,script+': '+run.stdout.strip()+' '+run.stderr.strip())
+for hit in scan(R,restricted_fields((R/'api/sql/scam_shield.sql').read_text())):fail.append('log scan: '+hit)
 run=subprocess.run([sys.executable,'-m','unittest','discover','-s',str(R/'tools/scamshield/tests'),'-q'],cwd=R,capture_output=True,text=True)
 require(run.returncode==0,'regression suite: '+run.stdout+run.stderr)
 print(f'{len(reqs)} requirements; {len(contracts)} tools; {len(docs)} OpenAPI documents; {len(states)} states')

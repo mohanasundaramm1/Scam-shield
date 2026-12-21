@@ -113,7 +113,7 @@ flowchart LR
 | SS8.1 | Playwright end-to-end scenarios E2E-1 to E2E-6 | [test plan §3](test-plan.md#3-end-to-end-scenarios-playwright) | All pass on mock and real model |
 | SS8.2 | Failure drills | [test plan §4](test-plan.md#4-failure-drills) | All pass; held-send signing counter 0 |
 | SS8.3 | Load tests | [test plan §5](test-plan.md#5-load) | All three [test plan §5](test-plan.md#5-load) tests meet their targets (scoring p95 under 300 ms at 50 sends per second for 10 minutes with no errors; 200 open chats with p95 reply under 4 s and no lost messages; 2,000-case queue page under 1 s), with results attached |
-| SS8.4 | Security tests and log scan | [test plan §6](test-plan.md#6-security-tests) | 0 open high; REQ-SSN-004 |
+| SS8.4 | Security tests and log scan | [test plan §6](test-plan.md#6-security-tests) | 0 open high; REQ-SSN-004; `make check` log scan (`tools/scamshield/logscan.py`) finds no restricted column from the SQL in any runtime log call |
 | SS8.5 | Metrics, dashboards, alerts from the runbook | [runbook §2](runbook.md#2-alerts-and-what-to-do) | Each alert fires in its drill; REQ-SSP-030 |
 
 ## SS9 — Demo

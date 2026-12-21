@@ -67,3 +67,5 @@ States and guards are in [workflow](../workflow.md#canonical-state-transitions).
 | REQ-SSX-006 | Concurrency safe | 100 parallel `Pause` and `Cancel` calls on one send end in exactly one consistent state | T-SSX-006 |
 | REQ-SSX-007 | Audit trail | Every transition has a log row and an event with actor, reason and rule version | T-SSX-007 |
 | REQ-SSX-008 | Fallback timer | Startup deadline or processing failure selects form; warnings remain in review | T-SSX-008 |
+| REQ-SSX-009 | Hold limit | A send in `awaiting_callback` is cancelled by `system` after `LAB_MAX_HOLD_SECONDS` and its funds return; it is never released; a claim already in progress wins | T-SSX-009 |
+| REQ-SSX-010 | Risky-send rate limit | The sixth send needing a check for one account within an hour is refused with `limit_reached` and creates no reservation | T-SSX-010 |
