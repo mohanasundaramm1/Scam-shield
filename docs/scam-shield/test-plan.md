@@ -57,7 +57,8 @@
 | Kafka down | Stop `redpanda` for 2 minutes | Outbox grows; forms shown at 30 s; on restart events flow, no duplicates in agent actions |
 | Model down | `MODEL_MODE=bedrock` with no credentials | Sends stay held; forms shown; no customer sees an error page |
 | Agent crash mid-chat | Kill `agents-api` while processing Q3 | Durable message/evidence resumes idempotently or watchdog selects fallback; no lost warning, one case |
-| Signer bypass attempt | Insert a `held_for_check` send ID into the signer queue directly | Signer refuses; `send_signed_while_held_total` stays 0; alert fires on the refusal counter |
+| Signer bypass attempt | Insert a `held_for_check` send ID into the signer queue directly | Signer refuses; `send_signed_while_held_total` stays 0; `SendSignedWhileHeld` fires on the `never_queued` refusal |
+| Cancel race | Cancel a `queued` send between the signer's poll and its claim | Claim refused and counted as `moved_on`; no alert; send stays `cancelled` |
 | Duplicate events | Replay `risk.send_scored.v1` 10 times | One pause, one thread, one first message |
 | Kill switch | Pause scam shield mid-chat | Next turn ends with the team message; send stays held |
 
