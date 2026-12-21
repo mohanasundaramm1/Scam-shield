@@ -172,6 +172,24 @@ class StructureTests(unittest.TestCase):
             for port in service.get('ports',[]):self.assertTrue(port.startswith('127.0.0.1:'),port)
         self.assertIn('go-signer',c)
 
+class LogScanTests(unittest.TestCase):
+    def test_restricted_columns_come_from_the_sql(self):
+        from logscan import restricted_fields
+        f=restricted_fields((ROOT/'api/sql/scam_shield.sql').read_text())
+        self.assertLessEqual({'destination_address','verbatim','quote','agent_summary'},f)
+    def test_scan_flags_logging_a_restricted_field_only(self):
+        import tempfile
+        from logscan import scan
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'services/agents/src/x.py';p.parent.mkdir(parents=True)
+            p.write_text('log.info("sent", send_id=s)\nlog.info("addr", destination_address=a)\nprint(verbatim)\nx = destination_address\n')
+            hits=scan(Path(d),{'destination_address','verbatim'})
+            self.assertEqual(len(hits),2);self.assertTrue(all('x.py' in h for h in hits))
+    def test_repo_source_has_no_hits(self):
+        from logscan import scan,restricted_fields
+        self.assertEqual(scan(ROOT,restricted_fields((ROOT/'api/sql/scam_shield.sql').read_text())),[])
+
+
 class StaffReleaseTests(unittest.TestCase):
     def test_ordinary_signal_keeps_first_use_rule(self):
         self.assertEqual(staff_release_target(False,['met_online'],[0]),'queued')

@@ -63,9 +63,10 @@
       "target": "cancelled",
       "actors": [
         "customer",
-        "staff"
+        "staff",
+        "system"
       ],
-      "guard": "cancel_authorized_and_no_signing_claim"
+      "guard": "cancel_authorized_or_hold_limit_and_no_signing_claim"
     },
     {
       "source": "cooling_off",
