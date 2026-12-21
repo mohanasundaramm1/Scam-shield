@@ -389,6 +389,9 @@ components:
           - Q4
           - Q5
           - Q6
+          - F1
+          - F2
+          - F3
           - null
         sequence:
           type: integer
@@ -451,6 +454,7 @@ components:
           - agent
           - rules
           - staff
+          - system
       required:
       - at
       - kind

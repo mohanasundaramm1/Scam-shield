@@ -6,7 +6,8 @@
     "docs/agents/platform/runtime.md",
     "docs/platform/transfers.md",
     "docs/platform/risk.md",
-    "docs/platform/ops-admin.md"
+    "docs/platform/ops-admin.md",
+    "api/proto/marai/events/v1/agent.proto"
   ],
   "runtime_builds": ["backend", "services/agents", "apps/lab"],
   "policy": "Pack mode allows only these declared parent-file dependencies. Integrated mode requires every file. Merge Makefile targets and MCP v2 consumers explicitly."

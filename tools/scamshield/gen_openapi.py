@@ -62,7 +62,7 @@ app = {
    "Message": obj({"message_id": ID, "thread_id": ID, "role": {"type": "string", "enum": ["agent","customer","system"]}, "text": {"type": "string", "maxLength": 2000}, "quick_replies": {"type": "array", "items": {"type": "string"}}, "created_at": TS}, ["message_id","thread_id","role","text","created_at"]),
    "MessageList": obj({"messages": {"type": "array", "items": ref("Message")}, "cursor": {"type": "string"}}, ["messages"]),
    "PostMessage": obj({"text": {"type": "string", "minLength": 1, "maxLength": 500}}, ["text"]),
-   "ActivityItem": obj({"at": TS, "kind": {"type": "string"}, "text": {"type": "string"}, "send_id": ID, "actor": {"type": "string", "enum": ["customer","agent","rules","staff"]}}, ["at","kind","text","actor"]),
+   "ActivityItem": obj({"at": TS, "kind": {"type": "string"}, "text": {"type": "string"}, "send_id": ID, "actor": {"type": "string", "enum": ["customer","agent","rules","staff","system"]}}, ["at","kind","text","actor"]),
    "Activity": obj({"items": {"type": "array", "items": ref("ActivityItem")}}, ["items"]),
    "CaseSummary": obj({"case_id": ID, "send_id": ID, "urgency": {"type": "string", "enum": ["normal","money","security"]}, "status": {"type": "string", "enum": ["open","awaiting_second_approval","released","rejected","customer_cancelled"]}, "customer": {"type": "string"}, "asset": ref("Asset"), "amount_usd": DEC, "top_reason": {"type": "string"}, "sla_due_at": TS, "opened_at": TS}, ["case_id","send_id","urgency","status","customer","amount_usd","sla_due_at","opened_at"]),
    "CaseList": obj({"cases": {"type": "array", "items": ref("CaseSummary")}}, ["cases"]),
@@ -165,7 +165,7 @@ S["PostMessage"]["properties"]["question_id"] = {"type":"string", "enum":["Q1","
 S["PostMessage"]["required"].append("question_id")
 S["PostMessage"]["properties"]["reply_to_message_id"] = ID
 S["PostMessage"]["required"].append("reply_to_message_id")
-S["Message"]["properties"]["question_id"] = {"type":["string","null"],"enum":["Q1","Q2","Q3","Q4","Q5","Q6",None]}
+S["Message"]["properties"]["question_id"] = {"type":["string","null"],"enum":["Q1","Q2","Q3","Q4","Q5","Q6","F1","F2","F3",None]}  # F1-F3: server-created fallback-form messages
 S["Message"]["properties"]["sequence"] = {"type":"integer","minimum":1}
 S["Message"]["required"].append("sequence")
 S["FallbackForm"]["properties"]["expected_revision"] = {"type":"integer","minimum":0}
@@ -246,7 +246,7 @@ bridge={"openapi":"3.1.0","info":{"title":"Scam Shield agentbridge","version":"2
  "RunContext":obj({"run_id":ID,"send_id":ID,"thread_id":ID,"context_token":{"type":"string"},"expires_at":TS},["run_id","send_id","thread_id","context_token","expires_at"]),
  "Failure":obj({"run_id":ID,"reason":{"type":"string","enum":["model_unavailable","budget_limit","kill_switch","processing_timeout"]}},["run_id","reason"]),
  "ThreadMessage":copy.deepcopy(internal["components"]["schemas"]["ThreadMessage"])}},"paths":{}}
-bridge["components"]["schemas"]["ThreadMessage"]["properties"].update(run_id=ID,question_id={"type":["string","null"],"enum":["Q1","Q2","Q3","Q4","Q5","Q6",None]},output_validated={"const":True})
+bridge["components"]["schemas"]["ThreadMessage"]["properties"].update(run_id=ID,question_id={"type":["string","null"],"enum":["Q1","Q2","Q3","Q4","Q5","Q6","F1","F2","F3",None]},output_validated={"const":True})
 bridge["components"]["schemas"]["ThreadMessage"]["required"] += ["run_id","output_validated"]
 bridge["paths"]["/internal/v1/agentbridge/runs"]={"post":op("startOrResumeRun","Resolve authorized send, atomically create/reuse thread and issue scoped run token",["agentbridge"],ref("RunRequest"),ref("RunContext"),idem=True)}
 bridge["paths"]["/internal/v1/agentbridge/failures"]={"post":op("reportRunFailure","Persist run failure and recover the check channel",["agentbridge"],ref("Failure"),code=204,idem=True)}

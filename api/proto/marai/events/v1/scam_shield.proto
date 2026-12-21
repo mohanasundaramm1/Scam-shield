@@ -23,7 +23,17 @@ message SendScored {
   string locale = 11;                 // customer's locale, for the agent's first message
   google.protobuf.Timestamp scored_at = 12;
   bool warning_required = 13;
-  bool scoring_available = 14; // false: score/band/version fields are not usable
+  reserved 14;                        // v2 bool scoring_available, replaced by status
+  reserved "scoring_available";
+  ScoreStatus status = 15;            // unavailable: score, band and version fields are not usable
+  int64 aggregate_version = 16;       // send row version when scored
+}
+
+// Same values as risk.send_scores.status and the MCP get_send_score status.
+enum ScoreStatus {
+  SCORE_STATUS_UNSPECIFIED = 0;
+  SCORE_STATUS_SCORED = 1;
+  SCORE_STATUS_UNAVAILABLE = 2;
 }
 
 enum Band {
@@ -83,6 +93,7 @@ message ScamCheckCompleted {
   ScamOutcome outcome = 8;
   optional int32 residual_score = 9;
   google.protobuf.Timestamp completed_at = 10;
+  int64 aggregate_version = 11;       // scam check evidence_revision at completion
 }
 
 enum ScamCheckSource {
@@ -102,16 +113,19 @@ enum ScamOutcome {
 message CaseStateChanged {
   string case_id = 1;
   string send_id = 2;
-  string status = 3;                  // open | awaiting_second_approval | released | rejected | customer_cancelled
+  string status = 3;                  // open | awaiting_second_approval | released | rejected | customer_cancelled | blocked
   Actor actor = 4;
   bool confirmed_scam = 5;
   google.protobuf.Timestamp changed_at = 6;
+  int64 aggregate_version = 7;        // cases.cases.version after the change
 }
 
-// Agent events reuse agent.proto from the main pack:
+// Agent events reuse agent.proto from the main pack (declared in docs/scam-shield/integration-dependencies.json):
 //   agent.action.v1  (pause_send, record_scam_answers, create_ticket_handoff)
 //   agent.handoff.v1
 
+// Ordering: a consumer ignores an event whose version is not newer than the last one it applied for the
+// same aggregate (SendStateChanged.version, otherwise aggregate_version). See workflow.md, durable operations.
 message ScamShieldEnvelope {
   string event_id = 1;
   google.protobuf.Timestamp occurred_at = 2;
