@@ -8,7 +8,7 @@ const PRE_SIGNING = new Set(["scoring", "held_for_check", "paused_scam_check", "
 export const canCancel = (s: Send) => PRE_SIGNING.has(s.state);
 const STEPS = ["queued", "signing", "submitted", "confirmed"] as const;
 
-function useCountdown(until: string | null | undefined) {
+export function useCountdown(until: string | null | undefined) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!until) return;

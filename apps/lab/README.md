@@ -1,8 +1,8 @@
 # Scam Shield Lab (frontend)
 
 Next.js app that lets a tester play a customer, two fraud officers and the lab admin against the Go stand-in.
-Spec: `docs/scam-shield/modules/frontend.md`. Built so far: role picker, send form, send status and chat, fallback form, activity.
-Fraud console and lab panel come next.
+Spec: `docs/scam-shield/modules/frontend.md`. Built so far: role picker, send form, send status and chat, fallback form, activity, fraud queue and case page.
+The lab panel, rules editor and scenario runner come next.
 
 ## Run it
 
@@ -19,4 +19,4 @@ The browser only talks to `localhost:3000`; `/api/*` is proxied to `LAB_BACKEND_
 
 ## Test
 
-`make test-lab` (typecheck + unit tests). The Playwright end-to-end scenarios (`e2e/`) are a later step.
+`make test-lab` (typecheck + unit tests). `npm run e2e` (needs `npx playwright install chromium` once) starts the stand-in and the app and runs `e2e/`: fallback form, then two different officers release the send.
