@@ -1,47 +1,70 @@
 @import "tailwindcss";
 
-/* Design system: obsidian background, dark glass cards, one meaning per colour.
-   emerald = verified safe, cyan = AI agent activity, amber/crimson = threats only. */
-@theme {
+/* Marai X design tokens. Palette follows the Oddity wireframes: near-black and white surfaces, one indigo accent,
+   amber for "check first", green for ok, red for stop. Dark is the default; [data-theme="light"] is the grey/white version. */
+:root {
+  --bg: #0a0a0c;
+  --surface: #131316;
+  --surface-2: #1b1b20;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #5b55f0;
+  --accent-text: #a5a8ff;
+  --accent-soft: rgba(91, 85, 240, 0.16);
+  --good: #34d399;
+  --warn: #f5b73b;
+  --bad: #f87171;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+[data-theme="light"] {
+  --bg: #e4e4e7;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --line: rgba(24, 24, 27, 0.09);
+  --line-strong: rgba(24, 24, 27, 0.2);
+  --ink: #18181b;
+  --muted: #52525b;
+  --accent: #4f46e5;
+  --accent-text: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --good: #15803d;
+  --warn: #b45309;
+  --bad: #dc2626;
+  --shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
+}
+
+@theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
-  --color-bg: #090a0f;
-  --color-surface: #11131c;
-  --color-surface-2: #181b27;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-line-strong: rgba(255, 255, 255, 0.16);
-  --color-ink: #f8fafc;
-  --color-muted: #94a3b8;
-  --color-accent: #06b6d4;
-  --color-accent-ink: #04141a;
-  --color-agent: #06b6d4;
-  --color-good: #10b981;
-  --color-warn: #f59e0b;
-  --color-bad: #ef4444;
-  --radius-card: 20px;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: #ffffff;
+  --color-agent: var(--accent-text);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
 }
 
-html, body { background: var(--color-bg); color: var(--color-ink); }
-body {
-  font-family: var(--font-sans);
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
-}
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-
-/* soft border glow on hover for interactive cards */
-.glow { transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
-.glow:hover { border-color: var(--color-line-strong); background: var(--color-surface-2); }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.glow { transition: border-color 0.15s, background 0.15s; }
+.glow:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
-@keyframes ticker { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
-.rise { animation: rise 0.35s ease-out both; }
-@media (prefers-reduced-motion: reduce) {
-  .pulse-dot, .rise, .ticker, .sweep { animation: none !important; }
-  .glow { transition: none; }
-}
+.rise { animation: rise 0.3s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .pulse-dot, .rise { animation: none !important; } .glow { transition: none; } }

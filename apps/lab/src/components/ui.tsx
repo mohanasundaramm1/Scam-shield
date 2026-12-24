@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 
 export const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <section className={`rounded-[20px] border border-line bg-surface p-5 ${className}`}>{children}</section>
+  <section className={`card p-5 ${className}`}>{children}</section>
 );
 
 /** A short "what it is / what to look at / leads to" note per screen. Folded away by default so screens stay clean for a demo. */
@@ -26,7 +26,7 @@ export const ScreenNote = ({ what, look, next }: { what: string; look: string; n
   );
 };
 
-const tone = { good: "bg-good", warn: "bg-warn", bad: "bg-bad", idle: "bg-muted", info: "bg-agent" } as const;
+const tone = { good: "bg-good", warn: "bg-warn", bad: "bg-bad", idle: "bg-muted", info: "bg-accent" } as const;
 
 /** A status dot is never alone: it always carries its words. Live states (info, warn) pulse. */
 export const Status = ({ kind, children }: { kind: keyof typeof tone; children: ReactNode }) => (
@@ -38,12 +38,18 @@ export const Status = ({ kind, children }: { kind: keyof typeof tone; children: 
 
 export const Button = ({ variant = "primary", className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" | "agent" }) => {
   const look = {
-    primary: "bg-ink text-bg hover:bg-white",
-    agent: "bg-agent text-accent-ink hover:brightness-110",
-    ghost: "border border-line-strong text-ink hover:bg-white/5",
-    danger: "border border-bad/60 text-bad hover:bg-bad/10",
+    primary: "bg-accent text-white hover:brightness-110",
+    agent: "bg-accent text-white hover:brightness-110",
+    ghost: "border border-line-strong text-ink hover:bg-ink/5",
+    danger: "border border-bad/50 text-bad hover:bg-bad/10",
   }[variant];
   return <button {...p} className={`min-h-11 rounded-xl px-4 py-2 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${look} ${className}`} />;
 };
 
-export const fieldClass = "w-full min-h-11 rounded-xl border border-line-strong bg-bg px-3 py-2 text-ink placeholder:text-muted focus:border-agent";
+export const fieldClass = "w-full min-h-11 rounded-xl border border-line-strong bg-surface-2 px-3 py-2 text-ink placeholder:text-muted focus:border-accent";
+
+/** Small pill. Colour is never the only signal: pass words. */
+export const Chip = ({ kind = "idle", children }: { kind?: "good" | "warn" | "bad" | "idle" | "info"; children: ReactNode }) => {
+  const c = { good: "text-good bg-good/10", warn: "text-warn bg-warn/10", bad: "text-bad bg-bad/10", idle: "text-muted bg-ink/5", info: "text-agent bg-accent/10" }[kind];
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${c}`}>{children}</span>;
+};

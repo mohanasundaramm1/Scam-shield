@@ -7,8 +7,11 @@ import { Autopilot } from "@/components/autopilot";
 import { Chat } from "@/components/chat";
 import { FallbackForm } from "@/components/fallback-form";
 import { Shell } from "@/components/shell";
-import { StatusCard } from "@/components/status-card";
-import { ScreenNote } from "@/components/ui";
+import { Details, StatusCard, Timeline } from "@/components/status-card";
+import { ChevronLeft } from "@/components/icons";
+import { Chip } from "@/components/ui";
+import { shortAmount } from "@/lib/market";
+import { plainState } from "@/lib/send-state";
 import { api, idempotencyKey, unwrap } from "@/lib/api";
 import { localeOf, useMe, useSend } from "@/lib/hooks";
 import { t } from "@/lib/i18n";
@@ -33,21 +36,28 @@ export default function SendStatus({ params }: { params: Promise<{ sendId: strin
   const s = send.data;
   return (
     <Shell>
-      <Link href="/send" className="text-sm text-muted hover:text-ink">← {t(loc, "backToSend")}</Link>
-      <ScreenNote what="Where the customer follows one send." look="The card follows the server; the chat appears while a check is open." next="Confirmed, cancelled, blocked or failed. Cancel is always there before signing." />
+      <Link href="/wallet" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ChevronLeft size={16} />{t(loc, "backToSend")}</Link>
       {send.isError && <p role="alert" className="text-bad">{t(loc, "error")}</p>}
       {s && (
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="grid content-start gap-5">
+        <>
+          <h1 className="mb-5 flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+            {loc === "es" ? "Enviar" : "Send"} <span className="mono">{shortAmount(s.amount, 8)} {s.asset}</span>
+            <Chip kind={plainState(s.state, loc).kind}>{plainState(s.state, loc).text}</Chip>
+          </h1>
+          <div className="grid gap-5 lg:grid-cols-[1fr_420px] lg:items-start">
             <StatusCard send={s} loc={loc} phoneLast4={me.data?.phone_last4} cancelling={cancel.isPending} onCancel={() => cancel.mutate()} />
+            {s.thread_id && (CHAT_STATES.has(s.state) || s.check_status === "completed" || s.check_status === "escalated") && (
+              <div className="lg:col-start-2 lg:row-span-4 lg:row-start-1">
+                <Chat threadId={s.thread_id} loc={loc} active={CHAT_STATES.has(s.state) && (s.check_status === "active" || s.check_status === "escalated")} />
+              </div>
+            )}
             {cancel.isError && <p role="alert" className="text-bad">{t(loc, "error")}</p>}
             {s.state === "fallback_form" && <FallbackForm send={s} loc={loc} />}
             <Suspense><ScenarioPanel send={s} /></Suspense>
+            <Timeline send={s} loc={loc} />
+            <Details send={s} loc={loc} />
           </div>
-          {s.thread_id && (CHAT_STATES.has(s.state) || s.check_status === "completed" || s.check_status === "escalated") && (
-            <Chat threadId={s.thread_id} loc={loc} active={CHAT_STATES.has(s.state) && (s.check_status === "active" || s.check_status === "escalated")} />
-          )}
-        </div>
+        </>
       )}
     </Shell>
   );
