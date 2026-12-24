@@ -23,6 +23,7 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, step func(last i
 	h.Set("Cache-Control", "no-cache")
 	h.Set("X-Accel-Buffering", "no")
 	w.WriteHeader(200)
+	fmt.Fprint(w, ": open\n\n") // a first byte, so proxies pass the headers on before the first event
 	fl.Flush()
 	last, _ := strconv.Atoi(r.Header.Get("Last-Event-ID"))
 	tick, beat := time.NewTicker(pollEvery), time.NewTicker(15*time.Second)
