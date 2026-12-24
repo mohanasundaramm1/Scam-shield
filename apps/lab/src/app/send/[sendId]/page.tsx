@@ -45,7 +45,7 @@ export default function SendStatus({ params }: { params: Promise<{ sendId: strin
             <Suspense><ScenarioPanel send={s} /></Suspense>
           </div>
           {s.thread_id && (CHAT_STATES.has(s.state) || s.check_status === "completed" || s.check_status === "escalated") && (
-            <Chat threadId={s.thread_id} loc={loc} active={CHAT_STATES.has(s.state) && s.check_status === "active"} />
+            <Chat threadId={s.thread_id} loc={loc} active={CHAT_STATES.has(s.state) && (s.check_status === "active" || s.check_status === "escalated")} />
           )}
         </div>
       )}

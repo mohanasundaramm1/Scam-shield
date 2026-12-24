@@ -24,3 +24,13 @@ The browser only talks to `localhost:3000`; `/api/*` is proxied to `LAB_BACKEND_
 
 The case list in the scenario runner is generated: `make gen` writes `src/lib/cases.generated.json` from `cases.jsonl` (`make check` fails if it is stale).
 The worker answers by question, from the mock recordings of the case the lab last set up, so it plays recorded cases, not free chat.
+
+## Live demo (real models, visible browser, video)
+
+Needs `services/agents/.env` with `ANTHROPIC_API_KEY` (see `services/agents/.env.example`). Costs about a cent. Live runs are always explicit: the demo config sets `MODEL_MODE=anthropic` for the worker, and evals need `run_evals.py --live`; the env file cannot turn them on.
+
+```sh
+cd apps/lab && PYTHON=<python with the agent requirements> npx playwright test -c playwright.demo.config.ts
+```
+
+It starts the stand-in, the worker and the app, opens Chromium, types free-text answers into the chat, then opens the case as a fraud officer. The video is saved under `apps/lab/demo-recordings/` (git-ignored).

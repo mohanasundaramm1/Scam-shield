@@ -23,7 +23,8 @@ from marai_agents.runtime.bridge import Bridge
 from marai_agents.runtime.checkpoint import make_checkpointer
 from marai_agents.runtime.context import public_key_from_seed
 from marai_agents.runtime.graph_base import Activity, Services
-from marai_agents.runtime.models import MockModel, Router
+from marai_agents.runtime.env import load_env
+from marai_agents.runtime.models import MockModel, RealModel, Router
 
 log = logging.getLogger("local_worker")
 DEFAULT_SCRIPT = Path(__file__).resolve().parents[2] / "evals/scam_shield/mock_script.json"
@@ -38,8 +39,11 @@ class Worker:
     def _fresh(self, case_id, epoch):
         """New agent, new checkpoints: after a lab reset or a different scenario, old thread state must not leak in."""
         self.case_id, self.epoch, self.after, self.processed = case_id, epoch, 0, set()
-        self.model = MockModel(self.script)
-        self.model.set_case(case_id)
+        if os.environ.get("MODEL_MODE", "mock") == "anthropic":
+            self.model = self.model if isinstance(getattr(self, "model", None), RealModel) else RealModel("anthropic")  # keep the usage tally across resets
+        else:
+            self.model = MockModel(self.script)
+            self.model.set_case(case_id)
         self.bridge = Bridge(self.url, self.token)
         svc = Services(self.bridge, self.url, public_key_from_seed(self.seed), Router(self.model), Activity(), make_checkpointer())
         self.agent = build_agent(svc)
@@ -87,14 +91,16 @@ class Worker:
 
 
 def main():
+    load_env()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per poll is noise
     w = Worker(os.environ.get("STANDIN_URL", "http://127.0.0.1:8081"), os.environ["AGENTBRIDGE_SERVICE_TOKEN"],
                base64.b64decode(os.environ["CONTEXT_TOKEN_SEED"]), json.loads(Path(os.environ.get("MOCK_SCRIPT", DEFAULT_SCRIPT)).read_text()))
-    log.info("local agent worker polling %s (mock model, scripted replies only)", w.url)
+    log.info("local agent worker polling %s (%s)", w.url, "LIVE Anthropic models" if os.environ.get("MODEL_MODE") == "anthropic" else "mock model, scripted replies only")
     while True:
         try:
-            w.poll_once()
+            if w.poll_once() and isinstance(w.model, RealModel):
+                log.info("model usage so far: %s", w.model.usage.report())
         except httpx.HTTPError as e:
             log.warning("stand-in not reachable: %s", e)
         time.sleep(0.3)

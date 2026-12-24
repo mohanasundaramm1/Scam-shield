@@ -23,7 +23,8 @@ export function Autopilot({ caseId, send }: { caseId: string; send: Send }) {
       })),
     onSuccess: add,
   });
-  const active = !!c && send.check_status === "active" && (send.state === "held_for_check" || send.state === "paused_scam_check");
+  // The check goes on after a warning moves the send to the fraud team: the agent keeps asking (frontend.md section 3.3).
+  const active = !!c && (send.check_status === "active" || send.check_status === "escalated") && ["held_for_check", "paused_scam_check", "awaiting_callback"].includes(send.state);
   const step = c ? nextTurn(messages, c.turns) : { kind: "waiting" as const };
   useEffect(() => {
     if (!active) return;
