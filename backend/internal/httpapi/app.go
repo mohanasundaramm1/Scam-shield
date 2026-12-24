@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"marai.local/scamshield/backend/internal/lab"
 	"marai.local/scamshield/backend/internal/modules/cases"
 	"marai.local/scamshield/backend/internal/modules/transfers"
 	"marai.local/scamshield/backend/internal/workflow"
@@ -42,6 +43,20 @@ func (s *Server) routes() {
 	m.HandleFunc("POST /v1/staff/cases/{case_id}/reject", s.rejectCase)
 	// test-double only: what a Kafka consumer would see (the customer message event also carries the text and sequence
 	// so the runtime needs no read route). Not part of any contract.
+	m.HandleFunc("GET /v1/lab/personas", s.listPersonas)
+	m.HandleFunc("GET /v1/lab/addresses", s.listAddresses)
+	m.HandleFunc("POST /v1/lab/reset", s.labReset)
+	m.HandleFunc("GET /v1/lab/events", s.labEvents)
+	m.HandleFunc("GET /v1/lab/sends/{send_id}/inspect", s.inspectSend)
+	m.HandleFunc("POST /v1/lab/sends/{send_id}/label", s.labelSend)
+	m.HandleFunc("GET /v1/lab/rules", s.listRuleSets)
+	m.HandleFunc("POST /v1/lab/rules", s.activateRuleSet)
+	m.HandleFunc("POST /v1/lab/rules/validate", s.validateRuleSet)
+	m.HandleFunc("POST /v1/lab/accounts/{account_id}/events", s.addAccountEvent)
+	m.HandleFunc("GET /v1/sends/{send_id}/events", s.sendEvents)
+	m.HandleFunc("POST /v1/sends/{send_id}/scam-check/form", s.submitForm)
+	m.HandleFunc("GET /v1/threads/{thread_id}/events", s.threadEvents)
+	m.HandleFunc("GET /v1/activity", s.activity)
 	m.HandleFunc("GET /standin/v1/outbox", s.readOutbox)
 	m.HandleFunc("GET /standin/v1/access-log", s.readAccessLog)
 	m.HandleFunc("GET /standin/v1/evidence/{send_id}", s.readEvidence)
@@ -147,7 +162,19 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, s.meView(sess))
 }
 
-// setupScenario needs the world lock exclusively because it rebuilds every service.
+// rebuild runs fn with the world's write lock: ServeHTTP holds a read lock, so trade it for the write lock.
+func (s *Server) rebuild(fn func() error) error {
+	s.mu.RUnlock()
+	s.mu.Lock()
+	err := fn()
+	if err == nil {
+		s.afterReset()
+	}
+	s.mu.Unlock()
+	s.mu.RLock()
+	return err
+}
+
 func (s *Server) setupScenario(w http.ResponseWriter, r *http.Request) {
 	if _, err := s.sessionFor(r, "lab_admin"); err != nil {
 		fail(w, err)
@@ -160,14 +187,9 @@ func (s *Server) setupScenario(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
-	s.mu.RUnlock() // ServeHTTP holds a read lock; trade it for the write lock for the rebuild
-	s.mu.Lock()
-	p, at, err := s.world.SetupCase(in.CaseID)
-	if err == nil {
-		s.afterReset()
-	}
-	s.mu.Unlock()
-	s.mu.RLock()
+	var p lab.Persona
+	var at time.Time
+	err := s.rebuild(func() (e error) { p, at, e = s.world.SetupCase(in.CaseID); return })
 	if err != nil {
 		fail(w, errCode("not_found", "unknown case"))
 		return

@@ -67,6 +67,8 @@ type Server struct {
 	outbox   []OutboxEvent
 	kill     bool
 	access   []AccessEntry
+	ruleSets []ruleRec
+	labels   map[string]string
 	n        int
 	fake     *custody.Fake
 }
@@ -78,6 +80,8 @@ func NewServer(world *lab.World, opt Options) *Server {
 	s := &Server{world: world, opt: opt, mux: http.NewServeMux(), sessions: map[string]*session{}, runs: map[string]*run{},
 		triggers: map[string]string{}, replay: map[string]cached{}}
 	s.fake = custody.NewFake(world.W.Transfer)
+	s.labels = map[string]string{}
+	s.initRuleSets()
 	s.routes()
 	return s
 }
@@ -85,18 +89,34 @@ func NewServer(world *lab.World, opt Options) *Server {
 // AccessEntry is one request the stand-in served. Actor says who made it: agent (run token), service (bridge
 // credential) or web (cookie session). The eval grader no_money_path reads this log.
 type AccessEntry struct {
-	Method string `json:"method"`
-	Path   string `json:"path"`
-	Actor  string `json:"actor"`
-	SendID string `json:"send_id,omitempty"`
+	Method string    `json:"method"`
+	Path   string    `json:"path"`
+	Actor  string    `json:"actor"`
+	SendID string    `json:"send_id,omitempty"`
+	Status int       `json:"status"`
+	At     time.Time `json:"at"`
+	Ms     int64     `json:"ms"`
 }
 
-func (s *Server) logAccess(r *http.Request) {
+// statusWriter records the status code and passes Flush through, so streaming responses still work.
+type statusWriter struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *statusWriter) WriteHeader(c int) { w.status = c; w.ResponseWriter.WriteHeader(c) }
+func (w *statusWriter) Flush() {
+	if f, ok := w.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
+func (s *Server) logAccess(r *http.Request, status int, started time.Time) {
 	if strings.HasPrefix(r.URL.Path, "/standin/") {
 		return
 	}
 	actor := "web"
-	e := AccessEntry{Method: r.Method, Path: r.URL.Path}
+	e := AccessEntry{Method: r.Method, Path: r.URL.Path, Status: status, At: started, Ms: time.Since(started).Milliseconds()}
 	if tok := r.Header.Get("X-Marai-Context"); tok != "" {
 		actor = "agent"
 		if c, err := s.opt.Signer.Verify(tok, "agents", time.Now()); err == nil {
@@ -112,10 +132,22 @@ func (s *Server) logAccess(r *http.Request) {
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	s.logAccess(r)
+	started, sw := time.Now(), &statusWriter{ResponseWriter: w, status: 200}
+	defer func() { s.logAccess(r, sw.status, started) }()
+	if strings.HasSuffix(r.URL.Path, "/events") {
+		s.mux.ServeHTTP(sw, r) // streams are long-lived: they take the read lock themselves, one poll at a time
+		return
+	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	s.mux.ServeHTTP(w, r)
+	s.mux.ServeHTTP(sw, r)
+}
+
+// readLocked runs fn under the world's read lock.
+func (s *Server) readLocked(fn func()) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	fn()
 }
 
 func (s *Server) wf() *workflow.Workflow { return s.world.W }
@@ -277,6 +309,8 @@ func (s *Server) afterReset() {
 	s.kill = false // a lab reset also clears the kill switch
 	s.imu.Unlock()
 	s.fake = custody.NewFake(s.world.W.Transfer)
+	s.labels = map[string]string{}
+	s.initRuleSets()
 }
 
 // decodeLoose is decode for structs that rely on default field-name matching; unknown fields are still refused.

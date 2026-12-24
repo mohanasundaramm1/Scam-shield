@@ -310,3 +310,56 @@ func (w *World) SetupCase(caseID string) (Persona, time.Time, error) {
 	}
 	return Persona{}, time.Time{}, os.ErrNotExist
 }
+
+// RulesBody is the rule file the world started with, for the lab rules list.
+func (w *World) RulesBody() ([]byte, error) {
+	return os.ReadFile(filepath.Join(w.Root, "config/risk/send_rules.yaml"))
+}
+
+// VectorBandChanges counts golden vectors whose band would change if next replaced cur.
+func (w *World) VectorBandChanges(cur, next *risk.Rules) (int, error) {
+	var vf struct {
+		Vectors []struct {
+			Input json.RawMessage `json:"input"`
+		} `json:"vectors"`
+	}
+	if err := readJSON(filepath.Join(w.Root, "fixtures/scorer_vectors.json"), &vf); err != nil {
+		return 0, err
+	}
+	changed := 0
+	for _, v := range vf.Vectors {
+		f := risk.NewFeatures()
+		if err := json.Unmarshal(v.Input, &f); err != nil {
+			return 0, err
+		}
+		if cur.Score(f).Band != next.Score(f).Band {
+			changed++
+		}
+	}
+	return changed, nil
+}
+
+type LabAddress struct {
+	Label   string `json:"label"`
+	Network string `json:"network"`
+	Address string `json:"address"`
+	KYTRisk string `json:"kyt_risk"`
+}
+
+// Addresses lists the synthetic destinations a lab user can paste into the send form.
+func (w *World) Addresses() ([]LabAddress, error) {
+	var f struct {
+		Addresses []struct {
+			Label, Network, Address string
+			Risk                    string `json:"risk"`
+		} `json:"addresses"`
+	}
+	if err := readJSON(filepath.Join(w.Root, "fixtures/kyt_addresses.json"), &f); err != nil {
+		return nil, err
+	}
+	out := []LabAddress{}
+	for _, a := range f.Addresses {
+		out = append(out, LabAddress{a.Label, a.Network, a.Address, a.Risk})
+	}
+	return out, nil
+}
