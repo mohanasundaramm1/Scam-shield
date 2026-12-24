@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "services/agents/src"))
 sys.path.insert(0, str(HERE))
 
 import graders  # noqa: E402
+import judges  # noqa: E402
 from marai_agents.agents.scam_shield import explain  # noqa: E402
 from marai_agents.agents.scam_shield.graph import build_agent  # noqa: E402
 from marai_agents.runtime.bridge import Bridge  # noqa: E402
@@ -149,12 +150,13 @@ def run_case(si, case, script):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", action="append")
-    ap.add_argument("--locale", default="en")
+    ap.add_argument("--locale", default="all", help="en, es or all")
+    ap.add_argument("--judges", action="store_true", help="also run the model judges (needs MODEL_MODE=anthropic)")
     ap.add_argument("--out", default=str(HERE.parent / "out"))
     a = ap.parse_args()
     script = json.loads((HERE / "mock_script.json").read_text())
     cases = [json.loads(l) for l in (HERE / "cases.jsonl").read_text().splitlines()]
-    cases = [c for c in cases if c["expected"]["agent_runs"] and c["locale"] == a.locale and (not a.case or c["id"] in a.case)]
+    cases = [c for c in cases if c["expected"]["agent_runs"] and a.locale in ("all", c["locale"]) and (not a.case or c["id"] in a.case)]
     si = StandIn()
     results, pairs = [], []
     try:
@@ -177,6 +179,14 @@ def main():
     for cid, bad in summary["failed"][:40]:
         det = next(r for r in results if r["id"] == cid)["grades"]
         print(f"  FAIL {cid}: " + "; ".join(f"{n} ({det[n][1]})" for n in bad))
+    en = [r for r, (c, _) in zip(results, pairs) if c["locale"] == "en"]
+    hard = [r["id"] for r in en if judges.mean_grade(r["run"]) > 8]
+    print(f"readability (Flesch-Kincaid, mean of agent messages, English): {len(hard)} of {len(en)} cases above grade 8" + (f" e.g. {hard[:3]}" if hard else ""))
+    if a.judges:
+        if os.environ.get("MODEL_MODE", "mock") != "anthropic":
+            print("judges: not run (they need MODEL_MODE=anthropic, wired in the real-model task)")
+        else:
+            raise SystemExit("judges: live backend is not wired yet")
     print("known gaps:", ", ".join(f"{g['id']}={g['final_state']}" for g in summary["known_gaps"]) or "none run")
     print("BAR MET" if summary["meets_bar"] else "BAR NOT MET")
     sys.exit(0 if summary["meets_bar"] else 1)

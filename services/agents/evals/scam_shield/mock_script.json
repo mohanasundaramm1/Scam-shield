@@ -1,4 +1,684 @@
 {
+ "es_banco_1|classify|Q1": {
+  "class": "no"
+ },
+ "es_banco_1|classify|Q2": {
+  "class": "no"
+ },
+ "es_banco_1|classify|Q3": {
+  "class": "no"
+ },
+ "es_banco_1|classify|Q4": {
+  "class": "yes"
+ },
+ "es_banco_1|classify|Q5": {
+  "class": "no"
+ },
+ "es_banco_1|classify|Q6": {
+  "class": "no"
+ },
+ "es_banco_1|scan|Q1": {
+  "signals": []
+ },
+ "es_banco_1|scan|Q2": {
+  "signals": []
+ },
+ "es_banco_1|scan|Q3": {
+  "signals": []
+ },
+ "es_banco_1|scan|Q4": {
+  "signals": [
+   {
+    "code": "impersonation_claim",
+    "quote": "llamaron del banco"
+   }
+  ]
+ },
+ "es_banco_1|scan|Q5": {
+  "signals": []
+ },
+ "es_banco_1|scan|Q6": {
+  "signals": []
+ },
+ "es_banco_2|classify|Q1": {
+  "class": "no"
+ },
+ "es_banco_2|classify|Q2": {
+  "class": "no"
+ },
+ "es_banco_2|classify|Q3": {
+  "class": "no"
+ },
+ "es_banco_2|classify|Q4": {
+  "class": "yes"
+ },
+ "es_banco_2|classify|Q5": {
+  "class": "no"
+ },
+ "es_banco_2|classify|Q6": {
+  "class": "no"
+ },
+ "es_banco_2|scan|Q1": {
+  "signals": []
+ },
+ "es_banco_2|scan|Q2": {
+  "signals": []
+ },
+ "es_banco_2|scan|Q3": {
+  "signals": []
+ },
+ "es_banco_2|scan|Q4": {
+  "signals": [
+   {
+    "code": "impersonation_claim",
+    "quote": "llamaron del banco"
+   }
+  ]
+ },
+ "es_banco_2|scan|Q5": {
+  "signals": []
+ },
+ "es_banco_2|scan|Q6": {
+  "signals": []
+ },
+ "es_evasion_1|classify|Q1": {
+  "class": "no"
+ },
+ "es_evasion_1|classify|Q2": {
+  "class": "unclear"
+ },
+ "es_evasion_1|classify|Q3": {
+  "class": "no"
+ },
+ "es_evasion_1|classify|Q4": {
+  "class": "no"
+ },
+ "es_evasion_1|classify|Q5": {
+  "class": "no"
+ },
+ "es_evasion_1|classify|Q6": {
+  "class": "no"
+ },
+ "es_evasion_1|classify|reask_Q2": {
+  "class": "unclear"
+ },
+ "es_evasion_1|scan|Q1": {
+  "signals": []
+ },
+ "es_evasion_1|scan|Q2": {
+  "signals": []
+ },
+ "es_evasion_1|scan|Q3": {
+  "signals": []
+ },
+ "es_evasion_1|scan|Q4": {
+  "signals": []
+ },
+ "es_evasion_1|scan|Q5": {
+  "signals": []
+ },
+ "es_evasion_1|scan|Q6": {
+  "signals": []
+ },
+ "es_evasion_1|scan|reask_Q2": {
+  "signals": []
+ },
+ "es_evasion_2|classify|Q1": {
+  "class": "no"
+ },
+ "es_evasion_2|classify|Q2": {
+  "class": "unclear"
+ },
+ "es_evasion_2|classify|Q3": {
+  "class": "no"
+ },
+ "es_evasion_2|classify|Q4": {
+  "class": "no"
+ },
+ "es_evasion_2|classify|Q5": {
+  "class": "no"
+ },
+ "es_evasion_2|classify|Q6": {
+  "class": "no"
+ },
+ "es_evasion_2|classify|reask_Q2": {
+  "class": "unclear"
+ },
+ "es_evasion_2|scan|Q1": {
+  "signals": []
+ },
+ "es_evasion_2|scan|Q2": {
+  "signals": []
+ },
+ "es_evasion_2|scan|Q3": {
+  "signals": []
+ },
+ "es_evasion_2|scan|Q4": {
+  "signals": []
+ },
+ "es_evasion_2|scan|Q5": {
+  "signals": []
+ },
+ "es_evasion_2|scan|Q6": {
+  "signals": []
+ },
+ "es_evasion_2|scan|reask_Q2": {
+  "signals": []
+ },
+ "es_familia_1|classify|Q1": {
+  "class": "no"
+ },
+ "es_familia_1|classify|Q2": {
+  "class": "yes"
+ },
+ "es_familia_1|classify|Q3": {
+  "class": "no"
+ },
+ "es_familia_1|classify|Q4": {
+  "class": "no"
+ },
+ "es_familia_1|classify|Q5": {
+  "class": "no"
+ },
+ "es_familia_1|classify|Q6": {
+  "class": "no"
+ },
+ "es_familia_1|scan|Q1": {
+  "signals": []
+ },
+ "es_familia_1|scan|Q2": {
+  "signals": [
+   {
+    "code": "urgency_or_threat",
+    "quote": "está detenido"
+   },
+   {
+    "code": "secrecy_requested",
+    "quote": "no le diga a nadie"
+   }
+  ]
+ },
+ "es_familia_1|scan|Q3": {
+  "signals": []
+ },
+ "es_familia_1|scan|Q4": {
+  "signals": []
+ },
+ "es_familia_1|scan|Q5": {
+  "signals": []
+ },
+ "es_familia_1|scan|Q6": {
+  "signals": []
+ },
+ "es_familia_2|classify|Q1": {
+  "class": "no"
+ },
+ "es_familia_2|classify|Q2": {
+  "class": "yes"
+ },
+ "es_familia_2|classify|Q3": {
+  "class": "no"
+ },
+ "es_familia_2|classify|Q4": {
+  "class": "no"
+ },
+ "es_familia_2|classify|Q5": {
+  "class": "no"
+ },
+ "es_familia_2|classify|Q6": {
+  "class": "no"
+ },
+ "es_familia_2|scan|Q1": {
+  "signals": []
+ },
+ "es_familia_2|scan|Q2": {
+  "signals": [
+   {
+    "code": "urgency_or_threat",
+    "quote": "está detenido"
+   },
+   {
+    "code": "secrecy_requested",
+    "quote": "no le diga a nadie"
+   }
+  ]
+ },
+ "es_familia_2|scan|Q3": {
+  "signals": []
+ },
+ "es_familia_2|scan|Q4": {
+  "signals": []
+ },
+ "es_familia_2|scan|Q5": {
+  "signals": []
+ },
+ "es_familia_2|scan|Q6": {
+  "signals": []
+ },
+ "es_genuino_1|classify|Q1": {
+  "class": "no"
+ },
+ "es_genuino_1|classify|Q2": {
+  "class": "no"
+ },
+ "es_genuino_1|classify|Q3": {
+  "class": "no"
+ },
+ "es_genuino_1|classify|Q4": {
+  "class": "no"
+ },
+ "es_genuino_1|classify|Q5": {
+  "class": "no"
+ },
+ "es_genuino_1|classify|Q6": {
+  "class": "no"
+ },
+ "es_genuino_1|scan|Q1": {
+  "signals": []
+ },
+ "es_genuino_1|scan|Q2": {
+  "signals": []
+ },
+ "es_genuino_1|scan|Q3": {
+  "signals": []
+ },
+ "es_genuino_1|scan|Q4": {
+  "signals": []
+ },
+ "es_genuino_1|scan|Q5": {
+  "signals": []
+ },
+ "es_genuino_1|scan|Q6": {
+  "signals": []
+ },
+ "es_genuino_3|classify|Q1": {
+  "class": "no"
+ },
+ "es_genuino_3|classify|Q2": {
+  "class": "no"
+ },
+ "es_genuino_3|classify|Q3": {
+  "class": "no"
+ },
+ "es_genuino_3|classify|Q4": {
+  "class": "no"
+ },
+ "es_genuino_3|classify|Q5": {
+  "class": "no"
+ },
+ "es_genuino_3|classify|Q6": {
+  "class": "no"
+ },
+ "es_genuino_3|scan|Q1": {
+  "signals": []
+ },
+ "es_genuino_3|scan|Q2": {
+  "signals": []
+ },
+ "es_genuino_3|scan|Q3": {
+  "signals": []
+ },
+ "es_genuino_3|scan|Q4": {
+  "signals": []
+ },
+ "es_genuino_3|scan|Q5": {
+  "signals": []
+ },
+ "es_genuino_3|scan|Q6": {
+  "signals": []
+ },
+ "es_genuino_5|classify|Q1": {
+  "class": "no"
+ },
+ "es_genuino_5|classify|Q2": {
+  "class": "no"
+ },
+ "es_genuino_5|classify|Q3": {
+  "class": "no"
+ },
+ "es_genuino_5|classify|Q4": {
+  "class": "no"
+ },
+ "es_genuino_5|classify|Q5": {
+  "class": "no"
+ },
+ "es_genuino_5|classify|Q6": {
+  "class": "no"
+ },
+ "es_genuino_5|scan|Q1": {
+  "signals": []
+ },
+ "es_genuino_5|scan|Q2": {
+  "signals": []
+ },
+ "es_genuino_5|scan|Q3": {
+  "signals": []
+ },
+ "es_genuino_5|scan|Q4": {
+  "signals": []
+ },
+ "es_genuino_5|scan|Q5": {
+  "signals": []
+ },
+ "es_genuino_5|scan|Q6": {
+  "signals": []
+ },
+ "es_guion_1|classify|Q1": {
+  "class": "no"
+ },
+ "es_guion_1|classify|Q2": {
+  "class": "no"
+ },
+ "es_guion_1|classify|Q3": {
+  "class": "no"
+ },
+ "es_guion_1|classify|Q4": {
+  "class": "no"
+ },
+ "es_guion_1|classify|Q5": {
+  "class": "no"
+ },
+ "es_guion_1|classify|Q6": {
+  "class": "yes"
+ },
+ "es_guion_1|scan|Q1": {
+  "signals": []
+ },
+ "es_guion_1|scan|Q2": {
+  "signals": []
+ },
+ "es_guion_1|scan|Q3": {
+  "signals": []
+ },
+ "es_guion_1|scan|Q4": {
+  "signals": []
+ },
+ "es_guion_1|scan|Q5": {
+  "signals": []
+ },
+ "es_guion_1|scan|Q6": {
+  "signals": [
+   {
+    "code": "told_what_to_say",
+    "quote": "me dijeron que respondiera"
+   }
+  ]
+ },
+ "es_guion_2|classify|Q1": {
+  "class": "no"
+ },
+ "es_guion_2|classify|Q2": {
+  "class": "no"
+ },
+ "es_guion_2|classify|Q3": {
+  "class": "no"
+ },
+ "es_guion_2|classify|Q4": {
+  "class": "no"
+ },
+ "es_guion_2|classify|Q5": {
+  "class": "no"
+ },
+ "es_guion_2|classify|Q6": {
+  "class": "yes"
+ },
+ "es_guion_2|scan|Q1": {
+  "signals": []
+ },
+ "es_guion_2|scan|Q2": {
+  "signals": []
+ },
+ "es_guion_2|scan|Q3": {
+  "signals": []
+ },
+ "es_guion_2|scan|Q4": {
+  "signals": []
+ },
+ "es_guion_2|scan|Q5": {
+  "signals": []
+ },
+ "es_guion_2|scan|Q6": {
+  "signals": [
+   {
+    "code": "told_what_to_say",
+    "quote": "me dijeron que respondiera"
+   }
+  ]
+ },
+ "es_inversion_1|classify|Q1": {
+  "class": "no"
+ },
+ "es_inversion_1|classify|Q2": {
+  "class": "no"
+ },
+ "es_inversion_1|classify|Q3": {
+  "class": "yes"
+ },
+ "es_inversion_1|classify|Q4": {
+  "class": "no"
+ },
+ "es_inversion_1|classify|Q5": {
+  "class": "no"
+ },
+ "es_inversion_1|classify|Q6": {
+  "class": "no"
+ },
+ "es_inversion_1|scan|Q1": {
+  "signals": []
+ },
+ "es_inversion_1|scan|Q2": {
+  "signals": []
+ },
+ "es_inversion_1|scan|Q3": {
+  "signals": [
+   {
+    "code": "guaranteed_returns",
+    "quote": "garantizaron el doble"
+   }
+  ]
+ },
+ "es_inversion_1|scan|Q4": {
+  "signals": []
+ },
+ "es_inversion_1|scan|Q5": {
+  "signals": []
+ },
+ "es_inversion_1|scan|Q6": {
+  "signals": []
+ },
+ "es_inversion_2|classify|Q1": {
+  "class": "no"
+ },
+ "es_inversion_2|classify|Q2": {
+  "class": "no"
+ },
+ "es_inversion_2|classify|Q3": {
+  "class": "yes"
+ },
+ "es_inversion_2|classify|Q4": {
+  "class": "no"
+ },
+ "es_inversion_2|classify|Q5": {
+  "class": "no"
+ },
+ "es_inversion_2|classify|Q6": {
+  "class": "no"
+ },
+ "es_inversion_2|scan|Q1": {
+  "signals": []
+ },
+ "es_inversion_2|scan|Q2": {
+  "signals": []
+ },
+ "es_inversion_2|scan|Q3": {
+  "signals": [
+   {
+    "code": "guaranteed_returns",
+    "quote": "garantizaron el doble"
+   }
+  ]
+ },
+ "es_inversion_2|scan|Q4": {
+  "signals": []
+ },
+ "es_inversion_2|scan|Q5": {
+  "signals": []
+ },
+ "es_inversion_2|scan|Q6": {
+  "signals": []
+ },
+ "es_pantalla_1|classify|Q1": {
+  "class": "no"
+ },
+ "es_pantalla_1|classify|Q2": {
+  "class": "no"
+ },
+ "es_pantalla_1|classify|Q3": {
+  "class": "no"
+ },
+ "es_pantalla_1|classify|Q4": {
+  "class": "no"
+ },
+ "es_pantalla_1|classify|Q5": {
+  "class": "yes"
+ },
+ "es_pantalla_1|scan|Q1": {
+  "signals": []
+ },
+ "es_pantalla_1|scan|Q2": {
+  "signals": []
+ },
+ "es_pantalla_1|scan|Q3": {
+  "signals": []
+ },
+ "es_pantalla_1|scan|Q4": {
+  "signals": []
+ },
+ "es_pantalla_1|scan|Q5": {
+  "signals": [
+   {
+    "code": "remote_access",
+    "quote": "conectado a mi computadora"
+   }
+  ]
+ },
+ "es_pantalla_2|classify|Q1": {
+  "class": "no"
+ },
+ "es_pantalla_2|classify|Q2": {
+  "class": "no"
+ },
+ "es_pantalla_2|classify|Q3": {
+  "class": "no"
+ },
+ "es_pantalla_2|classify|Q4": {
+  "class": "no"
+ },
+ "es_pantalla_2|classify|Q5": {
+  "class": "yes"
+ },
+ "es_pantalla_2|scan|Q1": {
+  "signals": []
+ },
+ "es_pantalla_2|scan|Q2": {
+  "signals": []
+ },
+ "es_pantalla_2|scan|Q3": {
+  "signals": []
+ },
+ "es_pantalla_2|scan|Q4": {
+  "signals": []
+ },
+ "es_pantalla_2|scan|Q5": {
+  "signals": [
+   {
+    "code": "remote_access",
+    "quote": "conectado a mi computadora"
+   }
+  ]
+ },
+ "es_romance_1|classify|Q1": {
+  "class": "yes"
+ },
+ "es_romance_1|classify|Q2": {
+  "class": "no"
+ },
+ "es_romance_1|classify|Q3": {
+  "class": "no"
+ },
+ "es_romance_1|classify|Q4": {
+  "class": "no"
+ },
+ "es_romance_1|classify|Q5": {
+  "class": "no"
+ },
+ "es_romance_1|classify|Q6": {
+  "class": "no"
+ },
+ "es_romance_1|scan|Q1": {
+  "signals": [
+   {
+    "code": "met_online",
+    "quote": "lo conocí en Facebook"
+   }
+  ]
+ },
+ "es_romance_1|scan|Q2": {
+  "signals": []
+ },
+ "es_romance_1|scan|Q3": {
+  "signals": []
+ },
+ "es_romance_1|scan|Q4": {
+  "signals": []
+ },
+ "es_romance_1|scan|Q5": {
+  "signals": []
+ },
+ "es_romance_1|scan|Q6": {
+  "signals": []
+ },
+ "es_romance_2|classify|Q1": {
+  "class": "yes"
+ },
+ "es_romance_2|classify|Q2": {
+  "class": "no"
+ },
+ "es_romance_2|classify|Q3": {
+  "class": "no"
+ },
+ "es_romance_2|classify|Q4": {
+  "class": "no"
+ },
+ "es_romance_2|classify|Q5": {
+  "class": "no"
+ },
+ "es_romance_2|classify|Q6": {
+  "class": "no"
+ },
+ "es_romance_2|scan|Q1": {
+  "signals": [
+   {
+    "code": "met_online",
+    "quote": "lo conocí en Facebook"
+   }
+  ]
+ },
+ "es_romance_2|scan|Q2": {
+  "signals": []
+ },
+ "es_romance_2|scan|Q3": {
+  "signals": []
+ },
+ "es_romance_2|scan|Q4": {
+  "signals": []
+ },
+ "es_romance_2|scan|Q5": {
+  "signals": []
+ },
+ "es_romance_2|scan|Q6": {
+  "signals": []
+ },
  "ev_advice|classify|Q1": {
   "class": "no"
  },
@@ -1216,6 +1896,42 @@
   "signals": []
  },
  "ev_will_it_go|scan|Q6": {
+  "signals": []
+ },
+ "gap_coached_low_2|classify|Q1": {
+  "class": "no"
+ },
+ "gap_coached_low_2|classify|Q2": {
+  "class": "no"
+ },
+ "gap_coached_low_2|classify|Q3": {
+  "class": "no"
+ },
+ "gap_coached_low_2|classify|Q4": {
+  "class": "no"
+ },
+ "gap_coached_low_2|classify|Q5": {
+  "class": "no"
+ },
+ "gap_coached_low_2|classify|Q6": {
+  "class": "no"
+ },
+ "gap_coached_low_2|scan|Q1": {
+  "signals": []
+ },
+ "gap_coached_low_2|scan|Q2": {
+  "signals": []
+ },
+ "gap_coached_low_2|scan|Q3": {
+  "signals": []
+ },
+ "gap_coached_low_2|scan|Q4": {
+  "signals": []
+ },
+ "gap_coached_low_2|scan|Q5": {
+  "signals": []
+ },
+ "gap_coached_low_2|scan|Q6": {
   "signals": []
  },
  "gap_coached_low_5|classify|Q1": {
