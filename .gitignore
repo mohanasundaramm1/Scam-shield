@@ -6,3 +6,9 @@ deploy/compose/keys/
 evals/out/
 .DS_Store
 services/agents/evals/out/
+
+# model credentials: never commit
+.env
+*.env
+!*.env.example
+services/agents/.env
