@@ -96,7 +96,7 @@ def classify(s, rt):
         if scan.get("signals") and task == "scan_short":  # a suspected signal gets the stronger model's confirmation
             scan = rt.model("scan_long", label, SCAN_PROMPT.format(msg=input_filter(text)))
         found = signals.validated(scan, text, ev["message_id"])
-    return {**s, "cls": cls, "found": found, "phase": "classified"}
+    return {**s, "cls": cls, "found": found, "lang_ask": explain.asks_for_language(text), "phase": "classified"}
 
 
 def record(s, rt):
@@ -126,6 +126,9 @@ def record(s, rt):
 
 def advance(s, rt):
     loc, q = s["locale"], s.get("awaiting")
+    if s.get("lang_ask") and not s.get("lang_noted"):  # one fixed line, then the check carries on unchanged
+        rt.say(explain.LANGUAGE_LINE, _key(s, "msg", "lang"))
+        s = {**s, "lang_noted": True}
     if not s["is_answer"]:
         return {**s, "phase": "waiting"}
     if s.get("refused"):

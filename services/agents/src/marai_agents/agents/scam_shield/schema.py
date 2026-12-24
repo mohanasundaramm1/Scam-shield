@@ -26,3 +26,5 @@ class ScamCheckState(TypedDict, total=False):
     incoming: dict
     pending: dict         # the exact evidence payload and key, saved before the call so a retry reuses it
     next: str
+    lang_ask: bool        # the latest customer message asked to change language
+    lang_noted: bool      # the fixed language line was already sent

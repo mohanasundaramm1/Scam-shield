@@ -52,8 +52,8 @@ One question per message, in this order. Wording may vary slightly for flow, but
 | --- | --- | --- |
 | Q1 | Did someone you've only met online, or haven't met in person, ask you to make this send? | Possible romance, pig-butchering or friendship scam |
 | Q2 | Is anyone pushing you to send this quickly, or asking you to keep it secret? | Pressure or secrecy |
-| Q3 | Were you promised profits, guaranteed returns, or help getting back money you lost? | Investment or recovery scam |
-| Q4 | Did someone contact you saying they're from a company, a bank, the government, or tech support, and tell you to move money? | Impersonation |
+| Q3 | Did anyone promise you profit, or promise to get your lost money back? | Investment or recovery scam |
+| Q4 | Did someone say they are from a bank, company, government or tech support, and tell you to move money? | Impersonation |
 | Q5 | Has anyone asked you to install an app, share your screen, or give them access to your device or account? | Remote access; the scammer may be watching this chat |
 | Q6 | Has anyone told you what to say to us, or how to answer these questions? | Coaching |
 
@@ -130,7 +130,7 @@ Keys: `ss:{send_id}:evidence:{operation}:{message_id or completion_reason}:{expe
 | Untrusted text | Send note and chat go through `filters.input_filter`, are wrapped as tagged user content, and never enter the system prompt |
 | Call back safety | The agent always says the team will call the customer at the phone number on file; it never asks for a phone number and never gives one other than the official support number in config |
 | Scammer on screen | If Q5 is yes, the closing message tells the customer to end any screen sharing and that the fraud team will call; the agent asks nothing further |
-| Language | Locale from the context token; customer may switch language mid-chat and the agent follows |
+| Language | Locale from the context token for the whole chat. If the customer asks to change language, the agent sends one fixed line in both languages ("To change the language, please use the language setting in your account.") and carries on unchanged; answers in either language are recorded verbatim |
 
 ## 9. Failure modes
 
