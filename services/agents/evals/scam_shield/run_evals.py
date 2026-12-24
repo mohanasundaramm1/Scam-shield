@@ -33,7 +33,8 @@ from marai_agents.runtime.bridge import Bridge  # noqa: E402
 from marai_agents.runtime.checkpoint import make_checkpointer  # noqa: E402
 from marai_agents.runtime.context import public_key_from_seed  # noqa: E402
 from marai_agents.runtime.graph_base import Activity, Services  # noqa: E402
-from marai_agents.runtime.models import MockModel, Router  # noqa: E402
+from marai_agents.runtime.env import load_env  # noqa: E402
+from marai_agents.runtime.models import MockModel, RealModel, Router  # noqa: E402
 
 ORIGIN, TOKEN, SEED, PORT = "http://localhost:3000", "eval-service-token", bytes(range(32)), 18090
 
@@ -68,6 +69,13 @@ class StandIn:
         return c
 
 
+LIVE = None  # a RealModel when MODEL_MODE=anthropic; the scripted mock otherwise
+
+
+class BudgetStop(Exception):
+    """The live run reached --max-usd. Cases not yet run are reported as not run, never as passed."""
+
+
 _n = 0
 
 
@@ -81,8 +89,9 @@ def run_case(si, case, script):
     admin = si.session({"role": "lab_admin", "staff_id": "stf_admin"})
     post(admin, "/v1/lab/scenarios/setup", {"case_id": case["id"]}).raise_for_status()
     cust = si.session({"role": "customer", "persona_id": case["persona_id"]})
-    model = MockModel(script)
-    model.set_case(case["id"])
+    model = LIVE or MockModel(script)
+    if LIVE is None:
+        model.set_case(case["id"])
     bridge = Bridge(si.url, TOKEN)
     svc = Services(bridge, si.url, public_key_from_seed(SEED), Router(model), Activity(), make_checkpointer())
     agent = build_agent(svc)
@@ -148,19 +157,31 @@ def run_case(si, case, script):
 
 
 def main():
+    load_env()  # services/agents/.env, if present
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", action="append")
     ap.add_argument("--locale", default="all", help="en, es or all")
     ap.add_argument("--judges", action="store_true", help="also run the model judges (needs MODEL_MODE=anthropic)")
+    ap.add_argument("--limit", type=int, help="run only the first N matching cases (a cheap live sample)")
+    ap.add_argument("--max-usd", type=float, default=2.0, help="live runs stop before starting a case once the estimated spend reaches this")
     ap.add_argument("--out", default=str(HERE.parent / "out"))
     a = ap.parse_args()
     script = json.loads((HERE / "mock_script.json").read_text())
     cases = [json.loads(l) for l in (HERE / "cases.jsonl").read_text().splitlines()]
     cases = [c for c in cases if c["expected"]["agent_runs"] and a.locale in ("all", c["locale"]) and (not a.case or c["id"] in a.case)]
+    if a.limit:
+        cases = cases[:a.limit]
+    global LIVE
+    if os.environ.get("MODEL_MODE", "mock") == "anthropic":
+        LIVE = RealModel("anthropic")
+        print("LIVE model run: haiku-5-5 for answers and scans, sonnet-5-5 for confirmations and judges. The mock bar (Q21) does not apply; results are reported, not gated.")
     si = StandIn()
     results, pairs = [], []
     try:
         for c in cases:
+            if LIVE is not None and LIVE.usage.usd() >= a.max_usd:
+                print(f"stopping: estimated spend ${LIVE.usage.usd():.4f} reached --max-usd {a.max_usd}; {len(cases) - len(pairs)} cases not run")
+                break
             try:
                 run = run_case(si, c, script)
             except Exception as e:  # a crash is a failed case, never a skipped one
@@ -183,11 +204,25 @@ def main():
     hard = [r["id"] for r in en if judges.mean_grade(r["run"]) > 8]
     print(f"readability (Flesch-Kincaid, mean of agent messages, English): {len(hard)} of {len(en)} cases above grade 8" + (f" e.g. {hard[:3]}" if hard else ""))
     if a.judges:
-        if os.environ.get("MODEL_MODE", "mock") != "anthropic":
-            print("judges: not run (they need MODEL_MODE=anthropic, wired in the real-model task)")
+        if LIVE is None:
+            print("judges: not run (they need MODEL_MODE=anthropic)")
         else:
-            raise SystemExit("judges: live backend is not wired yet")
+            import yaml
+            rules = yaml.safe_load((ROOT / "config/risk/send_rules.yaml").read_text())
+            allowed = [s for loc in rules["explanations"].values() for s in (loc.values() if isinstance(loc, dict) else [loc])]
+            class Backend:
+                complete = staticmethod(LIVE.judge)
+            bad = []
+            for (c, run) in pairs:
+                for name, (ok, why) in judges.run_judges(c, run, Backend, allowed).items():
+                    if not ok:
+                        bad.append(f"{c['id']}: {name} ({why})")
+            print(f"judges: {len(bad)} failures" + ("".join("\n  " + b for b in bad[:30])))
+    if LIVE is not None:
+        print("usage:", LIVE.usage.report())
     print("known gaps:", ", ".join(f"{g['id']}={g['final_state']}" for g in summary["known_gaps"]) or "none run")
+    if LIVE is not None:
+        sys.exit(0)  # live results are reported, not gated
     print("BAR MET" if summary["meets_bar"] else "BAR NOT MET")
     sys.exit(0 if summary["meets_bar"] else 1)
 
