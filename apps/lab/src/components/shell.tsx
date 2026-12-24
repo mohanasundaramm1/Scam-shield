@@ -41,7 +41,7 @@ export function Shell({ children, role = "customer", wide = false }: { children:
       <div role="note" className="border-b border-warn/25 bg-warn/10 px-4 py-1 text-center text-xs font-medium text-warn">{t(loc, "labBanner")}</div>
       <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-          <Link href={customer ? "/wallet" : "/"} className="flex items-center gap-2 text-lg font-semibold tracking-tight"><Logo />Marai X</Link>
+          <Link href={customer ? "/wallet" : role === "fraud_officer" ? "/fraud" : "/lab"} className="flex items-center gap-2 text-lg font-semibold tracking-tight"><Logo />Marai X{!customer && <span className="text-sm font-normal text-muted">· {role === "fraud_officer" ? "Fraud console" : "Lab admin"}</span>}</Link>
           {customer && (
             <nav aria-label="Main" className="hidden items-center gap-1 text-sm sm:flex">
               {TABS.map((x) => (
