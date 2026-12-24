@@ -46,10 +46,10 @@ class Services:
 class Runtime:
     """What a node sees. No model-callable surface; nodes decide what to call."""
 
-    def __init__(self, spec, svc, ctx, budget, locale):
+    def __init__(self, spec, svc, ctx, budget, locale, calls=None):
         self.spec, self.svc, self.ctx, self.budget, self.locale = spec, svc, ctx, budget, locale
         self.node = "init"
-        self.tools = ToolClient(svc.tools_url, ctx, spec.tools, budget, svc.activity, lambda: self.node)
+        self.tools = ToolClient(svc.tools_url, ctx, spec.tools, budget, svc.activity, lambda: self.node, calls=calls)
         self.published: list[dict] = []
 
     def model(self, task: str, key: str, prompt: str) -> dict:
@@ -74,6 +74,7 @@ class Agent:
     def __init__(self, spec: AgentSpec, svc: Services, nodes: dict, route: Callable[[str, dict], str]):
         self.spec, self.svc = spec, svc
         self._rt: dict[str, Runtime] = {}
+        self.tool_log: dict[str, list] = {}  # per send: every tool call (name, time, result code), kept for eval run records
         self._locks: dict[str, threading.Lock] = {}
         self._pending: dict[str, list] = {}
         g = StateGraph(_State)
@@ -111,7 +112,7 @@ class Agent:
         ctx = verify(run["context_token"], self.svc.public_key, expect_send=send_id)
         prior = self.state(send_id)
         budget = Budget.restore(self.spec.limits, prior.get("budget", {}))
-        rt = Runtime(self.spec, self.svc, ctx, budget, prior.get("locale", locale_hint))
+        rt = Runtime(self.spec, self.svc, ctx, budget, ctx.locale or locale_hint, self.tool_log.setdefault(send_id, []))  # locale comes from the token
         self._rt[send_id] = rt
         return rt, prior
 

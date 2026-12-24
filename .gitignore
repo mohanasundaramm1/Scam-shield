@@ -5,3 +5,4 @@ deploy/compose/.env
 deploy/compose/keys/
 evals/out/
 .DS_Store
+services/agents/evals/out/

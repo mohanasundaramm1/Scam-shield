@@ -30,7 +30,7 @@ class MockModel:
         if self.fail_next > 0:
             self.fail_next -= 1
             raise ModelUnavailable("scripted outage")
-        k = f"{self.case_id}|{task}|{key}"
+        k = f"{self.case_id}|{task.split('_')[0]}|{key}"  # scan_short and scan_long share one recording
         if k not in self.script:
             raise MockMiss(f"no recorded response for {k}")
         return self.script[k]

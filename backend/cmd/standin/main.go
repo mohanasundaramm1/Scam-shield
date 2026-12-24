@@ -70,11 +70,13 @@ func main() {
 		origin = "http://localhost:3000"
 	}
 	srv := httpapi.NewServer(world, httpapi.Options{ServiceToken: token, Origin: origin, Signer: signer})
-	go func() {
-		for range time.Tick(time.Second) {
-			srv.Tick()
-		}
-	}()
+	if os.Getenv("STANDIN_TICK") != "0" { // the eval runner turns the timers off to read states as they are
+		go func() {
+			for range time.Tick(time.Second) {
+				srv.Tick()
+			}
+		}()
+	}
 	addr := os.Getenv("ADDR")
 	if addr == "" {
 		addr = ":8081"

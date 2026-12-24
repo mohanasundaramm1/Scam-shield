@@ -67,7 +67,7 @@ func (s *Server) startOrResumeRun(w http.ResponseWriter, r *http.Request) {
 	s.imu.Unlock()
 	exp := time.Now().UTC().Add(s.opt.TokenTTL) // token lifetime is real time: the lab clock only moves scenario time
 	tok := s.opt.Signer.Issue(Claims{Iss: "agentbridge", Aud: "agents", Exp: exp.Unix(), Jti: randHex(8), AccountID: send.AccountID,
-		AgentID: "scam-shield", RunID: ru.id, SendID: send.ID, ThreadID: ru.threadID, Tools: agentTools})
+		AgentID: "scam-shield", RunID: ru.id, SendID: send.ID, ThreadID: ru.threadID, Locale: ru.locale, Tools: agentTools})
 	writeJSON(w, 200, map[string]string{"run_id": ru.id, "send_id": send.ID, "thread_id": ru.threadID, "context_token": tok, "expires_at": exp.Format(time.RFC3339)})
 }
 
@@ -147,9 +147,11 @@ func (s *Server) postAgentMessage(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return 0, nil, err
 		}
-		switch send.State {
-		case transfers.HeldForCheck, transfers.PausedScamCheck, transfers.AwaitingCallback:
-		default:
+		active := send.State == transfers.HeldForCheck || send.State == transfers.PausedScamCheck || send.State == transfers.AwaitingCallback
+		// The fixed closing is published after Go acknowledges the final evidence, which may already have moved the
+		// send on (for example into cooling-off). A finished check may still close; a finished send may not.
+		closing := s.wf().Check(ru.sendID).Finalized && send.State != transfers.Cancelled && send.State != transfers.Confirmed && send.State != transfers.Failed
+		if !active && !closing {
 			return 0, nil, errCode("not_allowed", "this check is no longer owned by the agent")
 		}
 		q := ""

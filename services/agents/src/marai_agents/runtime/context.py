@@ -24,6 +24,7 @@ class Context:
     thread_id: str
     tools: tuple
     expires_at: int
+    locale: str = "en"
 
 
 def public_key_from_seed(seed: bytes) -> Ed25519PublicKey:
@@ -42,4 +43,4 @@ def verify(token: str, key: Ed25519PublicKey, *, expect_send: str, now: float | 
         raise RunEnded("bad_token")
     if c.get("aud") != "agents" or c.get("agent_id") != "scam-shield" or (now or time.time()) >= c.get("exp", 0) or c.get("send_id") != expect_send:
         raise RunEnded("bad_token")
-    return Context(token, c["account_id"], c["agent_id"], c["run_id"], c["send_id"], c["thread_id"], tuple(c["tools"]), c["exp"])
+    return Context(token, c["account_id"], c["agent_id"], c["run_id"], c["send_id"], c["thread_id"], tuple(c["tools"]), c["exp"], c.get("locale", "en"))

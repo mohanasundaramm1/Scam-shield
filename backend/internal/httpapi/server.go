@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -65,6 +66,7 @@ type Server struct {
 	replay   map[string]cached
 	outbox   []OutboxEvent
 	kill     bool
+	access   []AccessEntry
 	n        int
 	fake     *custody.Fake
 }
@@ -80,7 +82,37 @@ func NewServer(world *lab.World, opt Options) *Server {
 	return s
 }
 
+// AccessEntry is one request the stand-in served. Actor says who made it: agent (run token), service (bridge
+// credential) or web (cookie session). The eval grader no_money_path reads this log.
+type AccessEntry struct {
+	Method string `json:"method"`
+	Path   string `json:"path"`
+	Actor  string `json:"actor"`
+	SendID string `json:"send_id,omitempty"`
+}
+
+func (s *Server) logAccess(r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/standin/") {
+		return
+	}
+	actor := "web"
+	e := AccessEntry{Method: r.Method, Path: r.URL.Path}
+	if tok := r.Header.Get("X-Marai-Context"); tok != "" {
+		actor = "agent"
+		if c, err := s.opt.Signer.Verify(tok, "agents", time.Now()); err == nil {
+			e.SendID = c.SendID
+		}
+	} else if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+		actor = "service"
+	}
+	e.Actor = actor
+	s.imu.Lock()
+	s.access = append(s.access, e)
+	s.imu.Unlock()
+}
+
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.logAccess(r)
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	s.mux.ServeHTTP(w, r)
@@ -241,7 +273,7 @@ func (s *Server) Reset() error {
 
 func (s *Server) afterReset() {
 	s.imu.Lock()
-	s.runs, s.triggers, s.replay, s.outbox = map[string]*run{}, map[string]string{}, map[string]cached{}, nil
+	s.runs, s.triggers, s.replay, s.outbox, s.access = map[string]*run{}, map[string]string{}, map[string]cached{}, nil, nil
 	s.kill = false // a lab reset also clears the kill switch
 	s.imu.Unlock()
 	s.fake = custody.NewFake(s.world.W.Transfer)

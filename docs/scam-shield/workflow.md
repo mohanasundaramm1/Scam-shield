@@ -68,7 +68,7 @@ Store actual F1–F3 observations as server-created customer messages; do not sy
 
 ## Identity and output
 
-Run token claims: issuer, audience, expiry (60 seconds), token ID, account ID, agent ID, run ID, send ID, thread ID and allowed tools. Verify at MCP and Go, including membership of every referenced resource. The trusted worker supplies a trigger ID; agentbridge verifies the event/message exists, derives ownership, atomically creates/reuses the thread/run, and issues or renews a token. A random send ID plus service credential is insufficient authorization.
+Run token claims: issuer, audience, expiry (60 seconds), token ID, account ID, agent ID, run ID, send ID, thread ID, locale (`en` or `es`, from the account) and allowed tools. Verify at MCP and Go, including membership of every referenced resource. The trusted worker supplies a trigger ID; agentbridge verifies the event/message exists, derives ownership, atomically creates/reuses the thread/run, and issues or renews a token. A random send ID plus service credential is insufficient authorization.
 
 Agentbridge service credentials and output publication are runtime capabilities, absent from model tool scope. Runtime must buffer, validate and persist complete output before publication; streaming unvalidated tokens is forbidden. The publication endpoint checks run/thread binding and server-side output policy again; `output_validated=true` is not trusted as proof. SSE carries complete messages or typing events, stable IDs and cursors. On expired cursor return conflict and require a snapshot fetch before resuming.
 
