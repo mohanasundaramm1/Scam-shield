@@ -6,14 +6,14 @@ test("lab admin sees a customer's send live, inspects it, flips the kill switch 
   const me = await (await request.post("/api/v1/lab/login", { headers: ORIGIN, data: { role: "lab_admin", staff_id: "stf_admin" } })).json();
   expect((await request.post("/api/v1/lab/scenarios/setup", { headers: { ...ORIGIN, "X-CSRF-Token": me.csrf_token }, data: { case_id: "scam_romance_1" } })).ok()).toBeTruthy();
 
-  await page.goto("/");
+  await page.goto("/start");
   await page.getByRole("button", { name: "Lab admin" }).click();
   await expect(page.getByRole("heading", { name: "Lab panel" })).toBeVisible();
   await expect(page.getByText("Scam shield agent: running")).toBeVisible();
 
   // a customer makes a risky send in another browser; the admin's feed updates without a reload
   const cust = await (await browser.newContext()).newPage();
-  await cust.goto("/");
+  await cust.goto("/start");
   await cust.getByRole("button", { name: /Margaret Hale/ }).click();
   await cust.getByLabel("Destination address").fill("tb1qrfjpm7kndxvpeq9t2wzdtz9g2yjxu5eyv9ngwu");
   await cust.getByLabel("Amount").fill("0.18947368");
@@ -53,4 +53,15 @@ test("lab admin sees a customer's send live, inspects it, flips the kill switch 
   await page.getByRole("button", { name: "Activate", exact: true }).click();
   await expect(page.getByText("Active", { exact: true })).toHaveCount(1);
   await expect(page.getByText("Replaced")).toHaveCount(1);
+});
+
+test("the landing page opens, shows sample data honestly, and the sandbox returns a verdict", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Stop the scam/ })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Lab agents online");
+  await page.getByLabel("Address, contract or URL to scan").fill("https://uniswapp-claim.xyz/airdrop");
+  await page.getByRole("button", { name: "Run agent scan" }).click();
+  await expect(page.getByText("High risk")).toBeVisible();
+  await page.getByRole("link", { name: "Launch Protection App" }).click();
+  await expect(page).toHaveURL(/\/start$/);
 });

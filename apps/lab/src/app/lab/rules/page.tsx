@@ -62,7 +62,7 @@ export default function Rules() {
                 <div className="flex justify-between"><span className="font-medium">Version {r.version}</span><Status kind={r.active ? "good" : "idle"}>{r.active ? "Active" : "Replaced"}</Status></div>
                 <p className="font-mono text-xs text-muted">{r.sha256.slice(0, 16)}…</p>
                 {r.activated_at && <p className="text-xs text-muted">{new Date(r.activated_at).toLocaleString()} · {r.activated_by}</p>}
-                <button className="mt-1 text-accent underline" onClick={() => { setYaml(r.yaml); setReviewing(false); validate.reset(); }}>Load into editor</button>
+                <button className="mt-1 text-agent underline" onClick={() => { setYaml(r.yaml); setReviewing(false); validate.reset(); }}>Load into editor</button>
               </li>
             ))}
           </ul>

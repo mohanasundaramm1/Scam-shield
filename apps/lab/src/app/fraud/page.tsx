@@ -40,7 +40,7 @@ export default function Fraud() {
             <tbody>
               {rows.map((c: CaseSummary) => (
                 <tr key={c.case_id} className="border-t border-line">
-                  <td className="py-3 pr-4"><Link className="font-medium text-accent underline" href={`/fraud/${c.case_id}`}>{c.urgency}</Link></td>
+                  <td className="py-3 pr-4"><Link className="font-medium text-agent underline" href={`/fraud/${c.case_id}`}>{c.urgency}</Link></td>
                   <td className="pr-4">{OPEN_STATUSES.has(c.status) ? <Sla due={c.sla_due_at} /> : "—"}</td>
                   <td className="pr-4">{c.customer}</td>
                   <td className="pr-4">{c.asset} ${c.amount_usd}</td>
