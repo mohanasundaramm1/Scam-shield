@@ -212,6 +212,7 @@ func (s *Server) killSwitch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.SetKillSwitch(*in.Paused)
+	s.emit("killswitch.changed.v1", "", "", map[string]any{"scope": in.Scope, "paused": *in.Paused, "account_id": in.AccountID})
 	w.WriteHeader(204)
 }
 
