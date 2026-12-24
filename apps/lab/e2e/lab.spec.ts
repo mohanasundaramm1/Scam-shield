@@ -55,13 +55,13 @@ test("lab admin sees a customer's send live, inspects it, flips the kill switch 
   await expect(page.getByText("Replaced")).toHaveCount(1);
 });
 
-test("the landing page opens, shows sample data honestly, and the sandbox returns a verdict", async ({ page }) => {
+test("a curated situation sets up the customer and send, and the agent starts its questions", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Stop the scam/ })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("Lab agents online");
-  await page.getByLabel("Address, contract or URL to scan").fill("https://uniswapp-claim.xyz/airdrop");
-  await page.getByRole("button", { name: "Run agent scan" }).click();
-  await expect(page.getByText("High risk")).toBeVisible();
-  await page.getByRole("link", { name: "Launch Protection App" }).click();
-  await expect(page).toHaveURL(/\/start$/);
+  await expect(page.getByRole("heading", { name: "Who do you want to be?" })).toBeVisible();
+  await page.getByRole("button", { name: "Situation: Romance scam, she tells the truth" }).click();
+  await expect(page).toHaveURL(/\/send\/snd_/);
+  await expect(page.getByText("On hold for a safety check")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Scam Shield agent" })).toBeVisible();
+  await expect(page.getByText(/Question 1 of 6/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByLabel("Your answer")).toBeEnabled(); // played by hand: nothing types for the customer
 });

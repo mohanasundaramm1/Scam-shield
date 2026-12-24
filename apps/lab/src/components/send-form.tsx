@@ -39,7 +39,8 @@ export function SendForm({ me, loc }: { me: Me; loc: Locale }) {
 
   return (
     <Card>
-      <h2 className="mb-4 text-xl font-semibold">{t(loc, "send")}</h2>
+      <h2 className="mb-1 text-xl font-semibold">{t(loc, "send")}</h2>
+      <p className="mb-4 flex items-center gap-2 text-sm text-muted"><span aria-hidden className="h-2 w-2 rounded-full bg-good" />{t(loc, "shieldOn")}</p>
       <form noValidate className="grid gap-4" onSubmit={(e) => { e.preventDefault(); setTouched(true); if (valid) submit.mutate(); }}>
         <label className="grid gap-1">{t(loc, "asset")}
           <select className={fieldClass} value={asset} onChange={(e) => { setAsset(e.target.value as Asset); setAddr(""); setAmount(""); }}>

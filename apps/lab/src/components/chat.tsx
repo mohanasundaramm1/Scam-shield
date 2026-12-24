@@ -24,10 +24,26 @@ export function Chat({ threadId, loc, active }: { threadId: string; loc: Locale;
     onSuccess: (m: Message) => { add(m); setText(""); },
   });
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: "end" }); }, [messages.length, typing]);
+  const asked = new Set(messages.filter((m) => m.role === "agent" && /^Q[1-6]$/.test(m.question_id ?? "")).map((m) => m.question_id as string));
+  const answeredN = [...asked].filter((q) => { const i = messages.findIndex((m) => m.role === "agent" && m.question_id === q); return messages.slice(i + 1).some((m) => m.role === "customer"); }).length;
+  const lastQ = lastAgent?.question_id && /^Q[1-6]$/.test(lastAgent.question_id) ? Number(lastAgent.question_id.slice(1)) : asked.size;
+  const agentState = typing ? t(loc, "agentThinking") : awaiting && active ? `${t(loc, "agentAsking", { n: lastQ })} · ${t(loc, "agentWaitingYou")}` : !active ? t(loc, "agentDone") : t(loc, "agentThinking");
   const canSend = active && awaiting && text.trim().length > 0 && text.length <= MAX && !post.isPending;
   return (
     <Card>
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold"><span aria-hidden className="pulse-dot h-2 w-2 rounded-full bg-agent" />{t(loc, "chatTitle")}</h2>
+      <div className="mb-4 flex items-start gap-3 border-b border-line pb-4">
+        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-agent/30 bg-agent/10 text-agent">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4.5 5.4v5.9c0 4.6 3.1 8.2 7.5 10.2 4.4-2 7.5-5.6 7.5-10.2V5.4L12 2.5Z" stroke="currentColor" strokeWidth="1.6" /></svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">{t(loc, "agentName")}</h2>
+          <p className="text-xs text-muted">{t(loc, "agentRole")}</p>
+          <p className="mt-2 flex items-center gap-2 text-sm text-agent" aria-live="polite">{active && <span aria-hidden className="pulse-dot h-2 w-2 rounded-full bg-agent" />}{agentState}</p>
+          <ol aria-hidden className="mt-2 flex gap-1.5">
+            {[1, 2, 3, 4, 5, 6].map((n) => <li key={n} title={`Q${n}`} className={`h-1.5 flex-1 rounded-full ${n <= answeredN ? "bg-agent" : n === lastQ && active ? "bg-agent/40" : "bg-white/10"}`} />)}
+          </ol>
+        </div>
+      </div>
       <div role="log" aria-live="polite" aria-label={t(loc, "chatTitle")} className="grid max-h-[50vh] gap-3 overflow-y-auto pb-2">
         {messages.length === 0 && <p className="text-muted">{t(loc, "chatEmpty")}</p>}
         {messages.map((m) => (
