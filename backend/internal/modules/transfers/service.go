@@ -45,6 +45,7 @@ type Event struct {
 	Reason           string
 	RuleVersion      int
 	AggregateVersion int64
+	At               time.Time
 }
 
 type Service struct {
@@ -101,7 +102,7 @@ func (s *Service) List(account string) []Send {
 
 func (s *Service) record(x *Send, from, to State, actor Actor, reason string) {
 	s.log = append(s.log, LogRow{x.ID, from, to, actor, reason, x.RuleVersion, s.now()})
-	s.events = append(s.events, Event{"transfers.send_state.v1", x.ID, from, to, actor, reason, x.RuleVersion, x.Version})
+	s.events = append(s.events, Event{"transfers.send_state.v1", x.ID, from, to, actor, reason, x.RuleVersion, x.Version, s.now()})
 }
 
 // Move applies one transition. expect is the version the caller read (0 skips the check). It never checks guards

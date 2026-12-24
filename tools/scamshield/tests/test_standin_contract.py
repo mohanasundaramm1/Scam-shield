@@ -142,6 +142,35 @@ class StandinContract(unittest.TestCase):
         self.session({"role": "fraud_officer", "staff_id": "stf_officer_b"})
         self.web("POST", f"/v1/staff/cases/{cid}/reject", {"reason": "confirmed_scam", "confirmed_scam": True}, template=tpl + "/reject", expect=204)
 
+    def test_lab_form_activity_and_rules_endpoints_match_contracts(self):
+        self.call("GET", "/v1/lab/personas", spec=self.app, expect=200)
+        self.session({"role": "lab_admin", "staff_id": "stf_admin"})
+        self.web("POST", "/v1/lab/scenarios/setup", {"case_id": "scam_romance_1"}, expect=200, key=False)
+        self.session({"role": "customer", "persona_id": "p_retiree"})
+        self.web("GET", "/v1/lab/addresses", expect=200, key=False)
+        _, send = self.web("POST", "/v1/sends", {"asset": "BTC", "network": "bitcoin-testnet", "amount": "0.18947368",
+                           "destination_address": "tb1qrfjpm7kndxvpeq9t2wzdtz9g2yjxu5eyv9ngwu"}, expect=201)
+        sid = send["send_id"]
+        _, run = self.call("POST", "/internal/v1/agentbridge/runs", {"send_id": sid, "trigger_id": "t9"},
+                           {"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": "contract-run-key-0009"}, self.bridge, expect=200)
+        self.call("POST", "/internal/v1/agentbridge/failures", {"run_id": run["run_id"], "reason": "model_unavailable"},
+                  {"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": "contract-fail-key-0009"}, self.bridge, expect=204)
+        _, s = self.web("POST", f"/v1/sends/{sid}/scam-check/form", {"q1_met_online": False, "q2_q4_pressure_returns_impersonation": False,
+                        "q5_q6_remote_access_or_coached": False, "expected_revision": 0}, template="/v1/sends/{send_id}/scam-check/form", expect=200)
+        self.assertIn(s["state"], ("awaiting_callback", "cooling_off", "queued"))
+        _, act = self.web("GET", "/v1/activity", expect=200, key=False)
+        self.assertGreater(len(act["items"]), 0)
+        self.session({"role": "lab_admin", "staff_id": "stf_admin"})
+        self.web("GET", f"/v1/lab/sends/{sid}/inspect", template="/v1/lab/sends/{send_id}/inspect", expect=200, key=False)
+        _, rules = self.web("GET", "/v1/lab/rules", expect=200, key=False)
+        draft = rules["rule_sets"][0]["yaml"].replace("version: 2", "version: 3", 1)
+        self.web("POST", "/v1/lab/rules/validate", {"yaml": draft}, expect=200, key=False)
+        self.web("POST", "/v1/lab/rules", {"yaml": draft, "activation_note": "contract test"}, expect=201, key=False)
+        self.web("POST", "/v1/lab/accounts/acct_retiree/events", {"kind": "new_device", "occurred_at": "2026-11-27T11:00:00Z"},
+                 template="/v1/lab/accounts/{account_id}/events", expect=204, key=False)
+        self.web("POST", f"/v1/lab/sends/{sid}/label", {"label": "scam"}, template="/v1/lab/sends/{send_id}/label", expect=204, key=False)
+        self.web("POST", "/v1/lab/reset", expect=204, key=False)
+
     def test_errors_use_the_error_schema(self):
         status, body = self.call("GET", "/v1/sends", spec=self.app, expect=403)
         jsonschema.validate(body, {"type": "object", "required": ["code", "message", "request_id"]})

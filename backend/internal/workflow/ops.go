@@ -1,11 +1,13 @@
 package workflow
 
 import (
+	"fmt"
 	"math/big"
 	"sort"
 	"time"
 
 	"marai.local/scamshield/backend/internal/modules/cases"
+	"marai.local/scamshield/backend/internal/modules/risk"
 	"marai.local/scamshield/backend/internal/modules/transfers"
 )
 
@@ -179,4 +181,98 @@ func (w *Workflow) LogCallback(caseID, staff string, cb cases.Callback) (cases.C
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.Cases.LogCallback(caseID, staff, cb)
+}
+
+// Form is the three-question fallback form (F1 to F3). Booleans: true means the customer answered yes.
+type Form struct {
+	F1, F2, F3       bool
+	ExpectedRevision int64
+}
+
+var formText = map[string][2]string{"en": {"No", "Yes"}, "es": {"No", "Sí"}}
+
+// SubmitForm records the form as three server-created customer messages and applies the release policy. All false
+// completes the form's coverage only; any true is a warning and the send goes to review. Only one completion commits.
+func (w *Workflow) SubmitForm(acct, sendID, locale string, f Form) (transfers.Send, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	send, err := w.Transfer.Get(sendID)
+	if err != nil || send.AccountID != acct {
+		return transfers.Send{}, transfers.ErrNotFound
+	}
+	if send.State != transfers.FallbackForm {
+		return transfers.Send{}, ErrNotAllowed
+	}
+	c := w.checkFor(sendID)
+	if f.ExpectedRevision != c.Revision {
+		return transfers.Send{}, ErrConflict
+	}
+	words, ok := formText[locale]
+	if !ok {
+		words = formText["en"]
+	}
+	for i, yes := range []bool{f.F1, f.F2, f.F3} {
+		qid, class, txt := fmt.Sprintf("F%d", i+1), "no", words[0]
+		if yes {
+			class, txt = "yes", words[1]
+		}
+		m := w.add(&Message{SendID: sendID, Role: "customer", Text: txt, QuestionID: qid, Processed: true})
+		c.Answers = append(c.Answers, Answer{qid, m.ID, txt, class})
+	}
+	c.Revision++
+	c.Finalized, c.Completion = true, "all_answered"
+	if err := w.evaluate(sendID); err != nil {
+		return transfers.Send{}, err
+	}
+	return w.Transfer.Get(sendID)
+}
+
+// SetRules swaps the active rule set. Sends already scored keep the version they were scored with.
+func (w *Workflow) SetRules(r *risk.Rules) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.Rules = r
+}
+
+// ActiveRules returns the rule set now in force.
+func (w *Workflow) ActiveRules() *risk.Rules {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.Rules
+}
+
+// AccountEvent adjusts an account's profile for lab scenarios: a security change, a fiat deposit or a new device.
+func (w *Workflow) AccountEvent(acct, kind, amountUSD string, occurred time.Time, deviceID string) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	p, ok := w.profiles[acct]
+	if !ok {
+		return transfers.ErrNotFound
+	}
+	hours := int(w.now().Sub(occurred).Hours())
+	if hours < 0 {
+		hours = 0
+	}
+	switch kind {
+	case "security_change":
+		p.HoursSinceSecurityChange = hours
+	case "new_device":
+		p.DeviceAgeHours = hours
+	case "fiat_deposit":
+		amt, ok := new(big.Rat).SetString(amountUSD)
+		if !ok || amt.Sign() < 0 {
+			return ErrInvalid
+		}
+		if hours <= 72 {
+			cur, _ := new(big.Rat).SetString(p.FiatDeposit72hUSD)
+			if cur == nil {
+				cur = new(big.Rat)
+			}
+			p.FiatDeposit72hUSD = new(big.Rat).Add(cur, amt).FloatString(2)
+		}
+	default:
+		return ErrInvalid
+	}
+	w.profiles[acct] = p
+	return nil
 }
