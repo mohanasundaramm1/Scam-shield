@@ -129,6 +129,15 @@ Every requirement ID in this pack and its test. A test ID always matches its req
 | `REQ-SSF-005` | `T-SSF-005` | [modules/frontend.md](modules/frontend.md) | Two-officer flow |
 | `REQ-SSF-006` | `T-SSF-006` | [modules/frontend.md](modules/frontend.md) | Accessibility |
 | `REQ-SSF-007` | `T-SSF-007` | [modules/frontend.md](modules/frontend.md) | Mobile width |
+| `REQ-SSM-001` | `T-SSM-001` | [modules/agent-runtime.md](modules/agent-runtime.md) | Token checked first |
+| `REQ-SSM-002` | `T-SSM-002` | [modules/agent-runtime.md](modules/agent-runtime.md) | Kill switch |
+| `REQ-SSM-003` | `T-SSM-003` | [modules/agent-runtime.md](modules/agent-runtime.md) | Budget limits |
+| `REQ-SSM-004` | `T-SSM-004` | [modules/agent-runtime.md](modules/agent-runtime.md) | Checkpoint and resume |
+| `REQ-SSM-005` | `T-SSM-005` | [modules/agent-runtime.md](modules/agent-runtime.md) | Thread order |
+| `REQ-SSM-006` | `T-SSM-006` | [modules/agent-runtime.md](modules/agent-runtime.md) | No restricted data in activity |
+| `REQ-SSM-007` | `T-SSM-007` | [modules/agent-runtime.md](modules/agent-runtime.md) | Output check on every message |
+| `REQ-SSM-008` | `T-SSM-008` | [modules/agent-runtime.md](modules/agent-runtime.md) | Tool scope in the graph |
+| `REQ-SSM-009` | `T-SSM-009` | [modules/agent-runtime.md](modules/agent-runtime.md) | Replaceable |
 | `REQ-SSN-001` | `T-SSN-001` | [prd.md](prd.md) | Fail closed |
 | `REQ-SSN-002` | `T-SSN-002` | [prd.md](prd.md) | Agent latency |
 | `REQ-SSN-003` | `T-SSN-003` | [prd.md](prd.md) | Quality bar |

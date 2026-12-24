@@ -17,6 +17,7 @@ A customer creates a crypto send in a lab web app. Go rules score it. A risky se
 | 5 | [modules/transfers-slice.md](modules/transfers-slice.md) | Go send state machine, hold, pause, signing guard |
 | 6 | [modules/cases-slice.md](modules/cases-slice.md) | Go fraud queue, call back, two-person release |
 | 7 | [modules/agent.md](modules/agent.md) | Python agent graph, questions, tools, guardrails |
+| 7b | [modules/agent-runtime.md](modules/agent-runtime.md) | Python runtime layer around the graph (test double, SS-22) |
 | 8 | [modules/frontend.md](modules/frontend.md) | Next.js lab: customer, fraud officer and lab screens |
 | 9 | [modules/fakes-and-test-data.md](modules/fakes-and-test-data.md) | Fakes, personas, synthetic addresses |
 | 10 | [eval-set.md](eval-set.md) | 156 generated cases and their graders |

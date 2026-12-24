@@ -76,12 +76,12 @@ flowchart LR
 
 | Task | What | Spec | Done when |
 | --- | --- | --- | --- |
-| SS5.1 | `runtime`: context verify, kill switch, budget, checkpoint, activity, graph_base | [runtime](../agents/platform/runtime.md) | **Blocked:** the runtime spec is not in this pack (SS-22). Then REQ-AIP-001 to REQ-AIP-005, REQ-AIP-008 |
+| SS5.1 | `runtime`: context verify, kill switch, budget, checkpoint, activity, graph_base | [agent-runtime](modules/agent-runtime.md) | REQ-AIP-001 to REQ-AIP-005, REQ-AIP-008 |
 | SS5.2 | `filters`: input filter and output check hooks | [agent §8](modules/agent.md#8-guardrails) | Injection samples tagged; output check hook runs on every message |
 | SS5.3 | Model router: mock, Bedrock, Anthropic API; Haiku and Sonnet routes | [agent §6](modules/agent.md#6-model-and-budget) | Switch by `MODEL_MODE`; timeout and retry per spec |
 | SS5.4 | `mcp-customer`: tool registry from JSON, scope per agent ID, Go client | [agent §5](modules/agent.md#5-tools) | REQ-SSA-001 |
 | SS5.5 | `marai_policy` rules for `pause_send`, `record_scam_answers`, `create_ticket_handoff` | [technical design §8](technical-design.md#8-identity-and-permissions) | Unit tests for each rule and refusal |
-| SS5.6 | `agents-worker` consumer for `risk.send_scored.v1`; `agents-api` `/v1/runs` | [runtime](../agents/platform/runtime.md) | **Blocked** until the runtime spec exists (SS-22). Then: duplicate events produce one run |
+| SS5.6 | `agents-worker` consumer for `risk.send_scored.v1`; `agents-api` `/v1/runs` | [agent-runtime](modules/agent-runtime.md) | duplicate events produce one run |
 | SS5.7 | Mock model server with record and replay | [fakes §2](modules/fakes-and-test-data.md#2-fakes) | REQ-SSA-008 |
 
 ## SS6 — Scam shield agent and evals
