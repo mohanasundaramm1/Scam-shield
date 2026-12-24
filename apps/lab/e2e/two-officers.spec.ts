@@ -14,7 +14,7 @@ test("agent down: the fallback form, then two different officers release the sen
   await adminSetup(request, "scam_romance_1");
 
   // customer: pick the persona, make a risky send
-  await page.goto("/");
+  await page.goto("/start");
   await expect(page.getByRole("note").first()).toContainText("no real money");
   await page.getByRole("button", { name: /Margaret Hale/ }).click();
   await expect(page).toHaveURL(/\/send$/);
@@ -40,7 +40,7 @@ test("agent down: the fallback form, then two different officers release the sen
 
   // officer A: queue, case, call back, approve
   const a = await (await browser.newContext()).newPage();
-  await a.goto("/");
+  await a.goto("/start");
   await a.getByRole("button", { name: "Fraud officer A" }).click();
   await expect(a.getByRole("heading", { name: "Fraud queue" })).toBeVisible();
   await a.getByRole("link", { name: /security|money|normal/ }).first().click();
@@ -62,7 +62,7 @@ test("agent down: the fallback form, then two different officers release the sen
 
   // officer B approves: the send leaves review
   const b = await (await browser.newContext()).newPage();
-  await b.goto("/");
+  await b.goto("/start");
   await b.getByRole("button", { name: "Fraud officer B" }).click();
   await b.goto(caseUrl);
   await expect(b.getByText(/Waiting for a second approver/).first()).toBeVisible();

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("scenario runner plays an eval case through the real screens against the local agent", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/start");
   await page.getByRole("button", { name: "Lab admin" }).click();
   await page.getByRole("link", { name: "Scenarios" }).click();
   await page.getByLabel("Case id contains").fill("scam_romance_1");
@@ -21,7 +21,7 @@ test("scenario runner plays an eval case through the real screens against the lo
 });
 
 test("an English case that the rules decide alone needs no chat", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/start");
   await page.getByRole("button", { name: "Lab admin" }).click();
   await page.getByRole("link", { name: "Scenarios" }).click();
   await page.getByLabel("Case id contains").fill("ev_switch_lang");

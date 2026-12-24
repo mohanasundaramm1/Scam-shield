@@ -18,7 +18,7 @@ export default function Activity() {
         <ul className="grid gap-3">
           {feed.data?.map((i, n) => (
             <li key={n} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2 last:border-0">
-              <span>{i.send_id ? <Link className="hover:text-accent" href={`/send/${i.send_id}`}>{i.text}</Link> : i.text}</span>
+              <span>{i.send_id ? <Link className="hover:text-agent" href={`/send/${i.send_id}`}>{i.text}</Link> : i.text}</span>
               <span className="text-sm text-muted">{i.actor} · {new Date(i.at).toLocaleString(loc)}</span>
             </li>
           ))}

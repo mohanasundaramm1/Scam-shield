@@ -53,7 +53,7 @@ export function Autopilot({ caseId, send }: { caseId: string; send: Send }) {
           <p className="mt-2 text-xs text-muted">Score, signals and recorded answers: open the run inspector as lab admin.</p>
         </div>
       )}
-      <p className="mt-3 text-sm"><Link className="text-accent underline" href="/">Back to the role picker</Link></p>
+      <p className="mt-3 text-sm"><Link className="text-agent underline" href="/start">Back to the role picker</Link></p>
     </Card>
   );
 }

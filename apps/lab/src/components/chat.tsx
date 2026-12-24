@@ -27,11 +27,11 @@ export function Chat({ threadId, loc, active }: { threadId: string; loc: Locale;
   const canSend = active && awaiting && text.trim().length > 0 && text.length <= MAX && !post.isPending;
   return (
     <Card>
-      <h2 className="mb-3 text-lg font-semibold">{t(loc, "chatTitle")}</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold"><span aria-hidden className="pulse-dot h-2 w-2 rounded-full bg-agent" />{t(loc, "chatTitle")}</h2>
       <div role="log" aria-live="polite" aria-label={t(loc, "chatTitle")} className="grid max-h-[50vh] gap-3 overflow-y-auto pb-2">
         {messages.length === 0 && <p className="text-muted">{t(loc, "chatEmpty")}</p>}
         {messages.map((m) => (
-          <div key={m.sequence} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 ${m.role === "customer" ? "justify-self-end bg-accent text-accent-ink" : "justify-self-start bg-surface-2"}`}>
+          <div key={m.sequence} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 ${m.role === "customer" ? "justify-self-end bg-agent text-accent-ink" : "justify-self-start border border-agent/20 bg-agent/[0.07]"}`}>
             <span className="sr-only">{m.role === "customer" ? t(loc, "you") : t(loc, "assistant")}: </span>{m.text}
           </div>
         ))}

@@ -42,8 +42,8 @@ export function StatusCard({ send, loc, phoneLast4, onCancel, cancelling }: { se
         <Status kind={head.kind}><span className="text-lg font-semibold">{head.title}</span></Status>
         {head.sub && <p className="mt-1 text-muted">{head.sub}</p>}
       </div>
-      <p className="mt-3 text-sm text-muted">{send.amount} {send.asset} → {send.destination_display}</p>
-      {left && <p className="mt-2 font-mono text-2xl" aria-label={left}>{left}</p>}
+      <p className="mono mt-3 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-muted">{send.amount} {send.asset} → {send.destination_display}</p>
+      {left && <p className="mono mt-2 text-2xl" aria-label={left}>{left}</p>}
       {send.processing_delayed && <p className="mt-2 text-sm text-warn">{t(loc, "delayed")}</p>}
       {stepIdx >= 0 && (
         <ol aria-label={t(loc, "steps")} className="mt-4 flex flex-wrap gap-3 text-sm">
@@ -51,7 +51,7 @@ export function StatusCard({ send, loc, phoneLast4, onCancel, cancelling }: { se
         </ol>
       )}
       {send.warning_required && (send.explanations?.length ?? 0) > 0 && (
-        <div role="note" className="mt-4 rounded-xl border border-warn bg-surface-2 p-3">
+        <div role="note" className="mt-4 rounded-xl border border-warn/40 bg-warn/[0.07] p-3">
           <p className="font-medium text-warn">{t(loc, "warning")}</p>
           <ul className="list-disc pl-5">{send.explanations?.map((e, i) => <li key={i}>{e}</li>)}</ul>
         </div>
