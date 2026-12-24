@@ -1,8 +1,7 @@
 # Scam Shield Lab (frontend)
 
 Next.js app that lets a tester play a customer, two fraud officers and the lab admin against the Go stand-in.
-Spec: `docs/scam-shield/modules/frontend.md`. Built so far: role picker, send form, send status and chat, fallback form, activity, fraud queue and case page, lab panel, rules editor.
-The scenario runner comes next.
+Spec: `docs/scam-shield/modules/frontend.md`. Built so far: role picker, send form, send status and chat, fallback form, activity, fraud queue and case page, lab panel, rules editor, scenario runner.
 
 ## Run it
 
@@ -11,7 +10,9 @@ The scenario runner comes next.
 cd backend && AGENTBRIDGE_SERVICE_TOKEN=lab-service-token-0123456789abcdef \
   CONTEXT_TOKEN_SEED=$(python3 -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())") \
   ADDR=127.0.0.1:8081 PACK_ROOT=$PWD/.. go run ./cmd/standin
-# 2. the app (port 3000)
+# 2. the local agent worker (mock model; plays the scam-shield agent for the stand-in)
+cd services/agents/src && AGENTBRIDGE_SERVICE_TOKEN=lab-service-token-0123456789abcdef CONTEXT_TOKEN_SEED=<same value as above> python -m marai_agents.local_worker
+# 3. the app (port 3000)
 cd apps/lab && npm install && npm run dev
 ```
 
@@ -19,4 +20,7 @@ The browser only talks to `localhost:3000`; `/api/*` is proxied to `LAB_BACKEND_
 
 ## Test
 
-`make test-lab` (typecheck + unit tests). `npm run e2e` (needs `npx playwright install chromium` once) starts the stand-in and the app and runs `e2e/`: fallback form, then two different officers release the send; the lab panel and rules editor.
+`make test-lab` (typecheck + unit tests). `PYTHON=<python with services/agents/requirements.txt> npm run e2e` (needs `npx playwright install chromium` once) starts the stand-in, the local agent worker and the app, and runs `e2e/`: a scenario played through the real screens against the agent; fallback form, then two different officers release the send; the lab panel and rules editor.
+
+The case list in the scenario runner is generated: `make gen` writes `src/lib/cases.generated.json` from `cases.jsonl` (`make check` fails if it is stale).
+The worker answers by question, from the mock recordings of the case the lab last set up, so it plays recorded cases, not free chat.

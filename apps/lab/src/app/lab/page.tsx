@@ -59,7 +59,7 @@ export default function Lab() {
     <Shell role="lab_admin">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold">Lab panel</h1>
-        <nav aria-label="Lab" className="flex gap-4 text-sm"><Link className="text-accent underline" href="/lab/rules">Rules</Link></nav>
+        <nav aria-label="Lab" className="flex gap-4 text-sm"><Link className="text-accent underline" href="/lab/rules">Rules</Link><Link className="text-accent underline" href="/lab/scenarios">Scenarios</Link></nav>
       </div>
       <ScreenNote what="Everything underneath the customer screens." look="The live feed, one send's score and tool calls, and the counters." next="Edit rules, or reset the world when a test is done." />
       <div className="grid gap-5 lg:grid-cols-2">

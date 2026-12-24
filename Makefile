@@ -7,6 +7,7 @@ gen:
 	$(PYTHON) tools/scamshield/gen_openapi.py
 	$(PYTHON) tools/scamshield/gen_fixtures.py
 	$(PYTHON) tools/scamshield/gen_mock_script.py
+	$(PYTHON) tools/scamshield/gen_lab_cases.py
 check:
 	$(PYTHON) tools/scamshield/check_pack.py .
 check-integrated:
