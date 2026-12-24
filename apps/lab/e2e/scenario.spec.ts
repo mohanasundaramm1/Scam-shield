@@ -12,6 +12,8 @@ test("scenario runner plays an eval case through the real screens against the lo
   // the agent asks; the autopilot types the recorded answers
   await expect(page.getByText(/only met online/).first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/We met on a dating app/)).toBeVisible({ timeout: 15_000 });
+  // the warning already moved the send to the fraud team, yet the check goes on: later questions and answers appear
+  await expect(page.getByRole("log").getByText("Not at all.")).toBeVisible({ timeout: 30_000 });
   // the check ends in a call from the fraud team, and the result table matches the case
   await expect(page.getByText("Our fraud team will call you")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("table").getByText("match").first()).toBeVisible();

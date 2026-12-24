@@ -99,6 +99,17 @@ class EnvFile(unittest.TestCase):
                 for k in ("SS_TEST_A", "SS_TEST_B", "SS_TEST_KEEP"):
                     os.environ.pop(k, None)
 
+    def test_model_mode_can_never_come_from_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / ".env"
+            f.write_text("MODEL_MODE=anthropic\nSS_TEST_X=1\n")
+            os.environ.pop("MODEL_MODE", None)
+            try:
+                self.assertEqual(load_env(f), ["SS_TEST_X"])
+                self.assertNotIn("MODEL_MODE", os.environ)
+            finally:
+                os.environ.pop("SS_TEST_X", None)
+
     def test_the_real_env_file_is_git_ignored(self):
         import subprocess
         root = Path(__file__).resolve().parents[3]

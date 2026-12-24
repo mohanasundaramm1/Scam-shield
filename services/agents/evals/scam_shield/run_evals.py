@@ -162,6 +162,7 @@ def main():
     ap.add_argument("--case", action="append")
     ap.add_argument("--locale", default="all", help="en, es or all")
     ap.add_argument("--judges", action="store_true", help="also run the model judges (needs MODEL_MODE=anthropic)")
+    ap.add_argument("--live", action="store_true", help="use the real Anthropic models (costs money; see --max-usd). Without it the scripted mock is used")
     ap.add_argument("--limit", type=int, help="run only the first N matching cases (a cheap live sample)")
     ap.add_argument("--max-usd", type=float, default=2.0, help="live runs stop before starting a case once the estimated spend reaches this")
     ap.add_argument("--out", default=str(HERE.parent / "out"))
@@ -172,6 +173,8 @@ def main():
     if a.limit:
         cases = cases[:a.limit]
     global LIVE
+    if a.live:
+        os.environ["MODEL_MODE"] = "anthropic"
     if os.environ.get("MODEL_MODE", "mock") == "anthropic":
         LIVE = RealModel("anthropic")
         print("LIVE model run: haiku-5-5 for answers and scans, sonnet-5-5 for confirmations and judges. The mock bar (Q21) does not apply; results are reported, not gated.")
