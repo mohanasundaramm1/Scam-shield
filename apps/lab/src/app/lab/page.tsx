@@ -59,7 +59,7 @@ export default function Lab() {
     <Shell role="lab_admin">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold">Lab panel</h1>
-        <nav aria-label="Lab" className="flex gap-4 text-sm"><Link className="text-accent underline" href="/lab/rules">Rules</Link><Link className="text-accent underline" href="/lab/scenarios">Scenarios</Link></nav>
+        <nav aria-label="Lab" className="flex gap-4 text-sm"><Link className="text-agent underline" href="/lab/rules">Rules</Link><Link className="text-agent underline" href="/lab/scenarios">Scenarios</Link></nav>
       </div>
       <ScreenNote what="Everything underneath the customer screens." look="The live feed, one send's score and tool calls, and the counters." next="Edit rules, or reset the world when a test is done." />
       <div className="grid gap-5 lg:grid-cols-2">
@@ -89,7 +89,7 @@ export default function Lab() {
             {events.length === 0 && <li className="text-muted">Waiting for events…</li>}
             {[...events].reverse().map((e) => (
               <li key={e.seq} className="border-t border-line py-1">
-                <span className="text-muted">#{e.seq}</span> {e.type}{e.send_id && <> · <button className="text-accent underline" onClick={() => setPicked(e.send_id)}>{e.send_id}</button></>}
+                <span className="text-muted">#{e.seq}</span> {e.type}{e.send_id && <> · <button className="text-agent underline" onClick={() => setPicked(e.send_id)}>{e.send_id}</button></>}
                 <span className="text-muted"> {JSON.stringify(e.data)}</span>
               </li>
             ))}

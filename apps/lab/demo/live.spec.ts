@@ -26,7 +26,7 @@ test("live: a real model runs the scam check, then a fraud officer sees the case
   await request.post("/api/v1/lab/scenarios/setup", { headers: { ...ORIGIN, "X-CSRF-Token": me.csrf_token }, data: { case_id: "scam_romance_1" } });
 
   // 1. the customer makes a risky send
-  await page.goto("/");
+  await page.goto("/start");
   await pause(page);
   await page.getByRole("button", { name: /Margaret Hale/ }).click();
   await page.getByLabel("Pick a lab address").selectOption({ index: 0 }).catch(() => {});

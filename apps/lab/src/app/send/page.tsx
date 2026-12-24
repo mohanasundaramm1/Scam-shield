@@ -32,7 +32,7 @@ export default function SendPage() {
                 <ul className="grid gap-2">
                   {sends.data?.map((s) => (
                     <li key={s.send_id}>
-                      <Link className="flex items-center justify-between gap-2 rounded-xl border border-line p-3 hover:border-accent" href={`/send/${s.send_id}`}>
+                      <Link className="flex items-center justify-between gap-2 rounded-xl border border-line p-3 hover:border-agent/50" href={`/send/${s.send_id}`}>
                         <span>{s.amount} {s.asset} → {s.destination_display}</span>
                         <Status kind={s.state === "confirmed" ? "good" : s.state === "blocked" || s.state === "failed" ? "bad" : s.state === "cancelled" ? "idle" : "warn"}>{s.state.replaceAll("_", " ")}</Status>
                       </Link>

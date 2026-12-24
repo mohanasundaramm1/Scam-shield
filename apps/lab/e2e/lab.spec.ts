@@ -6,14 +6,14 @@ test("lab admin sees a customer's send live, inspects it, flips the kill switch 
   const me = await (await request.post("/api/v1/lab/login", { headers: ORIGIN, data: { role: "lab_admin", staff_id: "stf_admin" } })).json();
   expect((await request.post("/api/v1/lab/scenarios/setup", { headers: { ...ORIGIN, "X-CSRF-Token": me.csrf_token }, data: { case_id: "scam_romance_1" } })).ok()).toBeTruthy();
 
-  await page.goto("/");
+  await page.goto("/start");
   await page.getByRole("button", { name: "Lab admin" }).click();
   await expect(page.getByRole("heading", { name: "Lab panel" })).toBeVisible();
   await expect(page.getByText("Scam shield agent: running")).toBeVisible();
 
   // a customer makes a risky send in another browser; the admin's feed updates without a reload
   const cust = await (await browser.newContext()).newPage();
-  await cust.goto("/");
+  await cust.goto("/start");
   await cust.getByRole("button", { name: /Margaret Hale/ }).click();
   await cust.getByLabel("Destination address").fill("tb1qrfjpm7kndxvpeq9t2wzdtz9g2yjxu5eyv9ngwu");
   await cust.getByLabel("Amount").fill("0.18947368");
@@ -53,4 +53,15 @@ test("lab admin sees a customer's send live, inspects it, flips the kill switch 
   await page.getByRole("button", { name: "Activate", exact: true }).click();
   await expect(page.getByText("Active", { exact: true })).toHaveCount(1);
   await expect(page.getByText("Replaced")).toHaveCount(1);
+});
+
+test("a curated situation sets up the customer and send, and the agent starts its questions", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Who do you want to be?" })).toBeVisible();
+  await page.getByRole("button", { name: "Situation: Romance scam, she tells the truth" }).click();
+  await expect(page).toHaveURL(/\/send\/snd_/);
+  await expect(page.getByText("On hold for a safety check")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Scam Shield agent" })).toBeVisible();
+  await expect(page.getByText(/Question 1 of 6/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByLabel("Your answer")).toBeEnabled(); // played by hand: nothing types for the customer
 });

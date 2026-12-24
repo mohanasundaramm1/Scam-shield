@@ -1,19 +1,47 @@
 @import "tailwindcss";
 
+/* Design system: obsidian background, dark glass cards, one meaning per colour.
+   emerald = verified safe, cyan = AI agent activity, amber/crimson = threats only. */
 @theme {
-  --color-bg: #0b0d14;
-  --color-surface: #141824;
-  --color-surface-2: #1b2030;
-  --color-line: #2a3046;
-  --color-ink: #e8ebf5;
-  --color-muted: #9aa3bd;
-  --color-accent: #6366f1;
-  --color-accent-ink: #ffffff;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --color-bg: #090a0f;
+  --color-surface: #11131c;
+  --color-surface-2: #181b27;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-ink: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-accent: #06b6d4;
+  --color-accent-ink: #04141a;
+  --color-agent: #06b6d4;
+  --color-good: #10b981;
   --color-warn: #f59e0b;
-  --color-bad: #f87171;
-  --color-good: #34d399;
+  --color-bad: #ef4444;
+  --radius-card: 20px;
 }
 
 html, body { background: var(--color-bg); color: var(--color-ink); }
-body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+body {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* soft border glow on hover for interactive cards */
+.glow { transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.glow:hover { border-color: var(--color-line-strong); background: var(--color-surface-2); }
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+@keyframes ticker { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+.rise { animation: rise 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot, .rise, .ticker, .sweep { animation: none !important; }
+  .glow { transition: none; }
+}
