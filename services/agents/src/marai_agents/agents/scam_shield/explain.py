@@ -19,6 +19,19 @@ SAFE_LINE = {
 }
 
 
+# Sent once if the customer asks to change language. The check keeps going in the account language (agent.md section 6).
+LANGUAGE_LINE = ("To change the language, please use the language setting in your account. "
+                 "Para cambiar el idioma, usa la configuración de idioma de tu cuenta.")
+_LANG = r"(spanish|english|espa[ñn]ol|ingl[eé]s)"
+_LANG_REQUEST = re.compile(
+    rf"\b(speak|talk|write|reply|answer|switch|change|continue|habl\w*|escrib\w*|respond\w*|cambi\w*|contin\w*)\b[^.?!]{{0,30}}\b{_LANG}\b"
+    rf"|\b(in|en|to|a)\s+{_LANG}\b|\b{_LANG}\s+(please|por favor)\b", re.IGNORECASE)
+
+
+def asks_for_language(text: str) -> bool:
+    return bool(_LANG_REQUEST.search(text))
+
+
 def explanation(sentences: list[str], locale: str) -> str:
     return " ".join([INTRO.get(locale, INTRO["en"]), *sentences])
 

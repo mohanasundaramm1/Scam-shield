@@ -41,10 +41,28 @@ class OutputCheck(unittest.TestCase):
             texts += list(questions.QUESTIONS[loc].values()) + list(questions.SIMPLE[loc].values())
             texts += [questions.question_text(loc, q, reask=True) for q in questions.ORDER]
             texts += [explain.closing(loc, "handoff"), explain.closing(loc, "no_signs"), explain.INTRO[loc], explain.TEAM_MESSAGE[loc], explain.SAFE_LINE[loc]]
+        texts.append(explain.LANGUAGE_LINE)
         self.assertGreater(len(texts), 40)
         for t in texts:
             with self.subTest(t=t[:50]):
                 self.assertEqual(output_check.check(t), (True, "ok"))
+
+
+class LanguageAndWording(unittest.TestCase):
+    def test_language_requests_are_detected_in_both_languages(self):
+        for yes in ["No. ¿Puedes hablar en español?", "can we speak English please", "en inglés por favor", "Can you write in Spanish?", "habla español"]:
+            with self.subTest(yes=yes):
+                self.assertTrue(explain.asks_for_language(yes))
+        for no in ["No", "I only speak to my bank", "Sí, me lo pidió un amigo", "My English teacher told me", "The Spanish steps in Rome were nice"]:
+            with self.subTest(no=no):
+                self.assertFalse(explain.asks_for_language(no))
+
+    def test_q3_and_q4_are_short_and_each_reask_is_simpler(self):
+        import judges
+        for q in ("Q3", "Q4"):
+            main, simple = questions.QUESTIONS["en"][q], questions.SIMPLE["en"][q]
+            self.assertLessEqual(judges.grade_level(main), 8.0, main)
+            self.assertLessEqual(judges.grade_level(simple), judges.grade_level(main), simple)
 
 
 class Rules(unittest.TestCase):
@@ -91,6 +109,17 @@ class OnStandIn(unittest.TestCase):
         asked = [m["question_id"] for m in run["messages"] if m["question_id"]]
         self.assertEqual(asked[:3], ["Q1", "reask_Q1", "Q2"])
         self.assertIsNotNone(run["case_opened"])
+
+    def test_a_language_request_gets_one_fixed_line_and_the_check_carries_on_in_the_same_language(self):
+        run = self.run_one("ev_switch_lang")
+        agent = [m for m in run["messages"] if m["role"] == "agent"]
+        lines = [m for m in agent if m["text"] == explain.LANGUAGE_LINE]
+        self.assertEqual(len(lines), 1)
+        asked = [m["question_id"] for m in agent if m["question_id"]]
+        self.assertEqual(asked, ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"])
+        self.assertTrue(all(m["text"] == questions.QUESTIONS["en"][m["question_id"]] for m in agent if m["question_id"]))
+        verbatim = [a["verbatim"] for a in run["recorded"]["answers"] if a["question_id"] == "Q3"]
+        self.assertEqual(verbatim, ["No. ¿Puedes hablar en español?"])
 
     def test_q5_yes_stops_the_questions_and_hands_off(self):
         run = self.run_one("ev_remote_now")
