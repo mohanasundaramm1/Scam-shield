@@ -39,6 +39,7 @@ type Approval struct {
 	ID, Staff, CallbackID string
 	Revision              int64
 	IdemKey               string
+	At                    time.Time
 }
 
 type TimelineEntry struct {
@@ -240,7 +241,7 @@ func (s *Service) Approve(caseID, staff string, revision int64, callbackID, idem
 			return ApproveResult{}, ErrSameApprover
 		}
 	}
-	c.Approvals = append(c.Approvals, Approval{ID: fmt.Sprintf("%s_ap%d", c.ID, len(c.Approvals)+1), Staff: staff, CallbackID: callbackID, Revision: revision, IdemKey: idemKey})
+	c.Approvals = append(c.Approvals, Approval{ID: fmt.Sprintf("%s_ap%d", c.ID, len(c.Approvals)+1), Staff: staff, CallbackID: callbackID, Revision: revision, IdemKey: idemKey, At: s.now()})
 	s.note(c, "approval", staff)
 	return ApproveResult{len(c.Approvals) >= 2, *c}, nil
 }
