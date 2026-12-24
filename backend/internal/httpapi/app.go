@@ -40,7 +40,8 @@ func (s *Server) routes() {
 	m.HandleFunc("POST /v1/staff/cases/{case_id}/callbacks", s.logCallback)
 	m.HandleFunc("POST /v1/staff/cases/{case_id}/approve", s.approveCase)
 	m.HandleFunc("POST /v1/staff/cases/{case_id}/reject", s.rejectCase)
-	// test-double only: what a Kafka consumer would see. Not part of any contract.
+	// test-double only: what a Kafka consumer would see (the customer message event also carries the text and sequence
+	// so the runtime needs no read route). Not part of any contract.
 	m.HandleFunc("GET /standin/v1/outbox", s.readOutbox)
 }
 
@@ -373,7 +374,7 @@ func (s *Server) postCustomerMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m := s.wf().AddCustomerMessage(send.ID, in.Text, in.ReplyTo)
-	s.emit("thread.customer_message", send.ID, thread, map[string]any{"message_id": m.ID, "reply_to": in.ReplyTo, "question_id": in.QuestionID})
+	s.emit("thread.customer_message", send.ID, thread, map[string]any{"message_id": m.ID, "reply_to": in.ReplyTo, "question_id": in.QuestionID, "text": in.Text, "sequence": m.Seq})
 	writeJSON(w, 202, messageView(m, thread))
 }
 
