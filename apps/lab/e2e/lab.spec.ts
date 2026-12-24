@@ -15,9 +15,11 @@ test("lab admin sees a customer's send live, inspects it, flips the kill switch 
   const cust = await (await browser.newContext()).newPage();
   await cust.goto("/start");
   await cust.getByRole("button", { name: /Margaret Hale/ }).click();
+  await cust.goto("/send");
   await cust.getByLabel("Destination address").fill("tb1qrfjpm7kndxvpeq9t2wzdtz9g2yjxu5eyv9ngwu");
   await cust.getByLabel("Amount").fill("0.18947368");
-  await cust.getByRole("button", { name: "Review and send" }).click();
+  await cust.getByRole("button", { name: "Review", exact: true }).click();
+  await cust.getByRole("button", { name: "Confirm and send" }).click();
   await expect(cust).toHaveURL(/\/send\/snd_/);
   await expect(page.getByText("risk.send_scored.v1").first()).toBeVisible();
   await expect(page.getByText("transfers.send_state.v1").first()).toBeVisible();

@@ -29,11 +29,12 @@ test("live: a real model runs the scam check, then a fraud officer sees the case
   await page.goto("/start");
   await pause(page);
   await page.getByRole("button", { name: /Margaret Hale/ }).click();
-  await page.getByLabel("Pick a lab address").selectOption({ index: 0 }).catch(() => {});
+  await page.goto("/send");
   await page.getByLabel("Destination address").fill("tb1qrfjpm7kndxvpeq9t2wzdtz9g2yjxu5eyv9ngwu");
   await page.getByLabel("Amount").fill("0.18947368");
+  await page.getByRole("button", { name: "Review", exact: true }).click();
   await pause(page);
-  await page.getByRole("button", { name: "Review and send" }).click();
+  await page.getByRole("button", { name: "Confirm and send" }).click();
   await expect(page.getByText("On hold for a safety check")).toBeVisible();
   await pause(page, 2500);
 
@@ -48,6 +49,7 @@ test("live: a real model runs the scam check, then a fraud officer sees the case
   await pause(page, 3000);
 
   // 3. switch role: a fraud officer opens the case
+  await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("link", { name: "Switch role" }).click();
   await page.getByRole("button", { name: "Fraud officer A" }).click();
   await expect(page.getByRole("heading", { name: "Fraud queue" })).toBeVisible();

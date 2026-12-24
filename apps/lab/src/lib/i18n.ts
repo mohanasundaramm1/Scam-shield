@@ -29,11 +29,13 @@ const en = {
   f3: "Has anyone asked to install an app, share your screen, access your device or account, or told you how to answer us?",
   yes: "Yes", no: "No", submitForm: "Submit answers", formConflict: "Your check changed. Please reload and try again.",
   agentName: "Scam Shield agent", agentAsking: "Question {n} of 6", agentWaitingYou: "Waiting for your answer", agentThinking: "Reading your answer", agentDone: "Check complete", agentRole: "Automated assistant. It asks and records; people decide.",
+  edit: "Edit", reviewTitle: "Review your send", to: "To", network: "Network", fee: "Network fee", eta: "Arrives in", etaValue: "about 10 minutes", step1: "Step 1 of 2", step2: "Step 2 of 2", review: "Review", confirmSend: "Confirm and send", max: "Max", optional: "optional",
+  shieldReview: "We check every send before it is signed. If it looks unusual we pause it and ask a few quick questions. Your funds stay in your wallet until it is approved.",
   shieldOn: "Scam Shield checks every send before it is signed.",
   chatTitle: "Safety check chat", chatEmpty: "The assistant will write to you here.", typing: "The assistant is typing",
   inputLabel: "Your answer", inputPlaceholder: "Type your answer", sendMsg: "Send", waitNext: "Waiting for the next question…", charsLeft: "{n} characters left",
   you: "You", assistant: "Assistant", loading: "Loading…", error: "Something went wrong. Please try again.",
-  notLoggedIn: "Please pick a role first.", backToSend: "Back to sends",
+  notLoggedIn: "Please pick a role first.", backToSend: "Home",
   comingFraud: "The fraud console is built in the next step.", comingLab: "The lab panel is built in the next step.",
 };
 
@@ -65,11 +67,13 @@ const es: typeof en = {
   f3: "¿Alguien te pidió instalar una aplicación, compartir pantalla, acceder a tu dispositivo o cuenta, o te dijo cómo respondernos?",
   yes: "Sí", no: "No", submitForm: "Enviar respuestas", formConflict: "Tu revisión cambió. Recarga e inténtalo de nuevo.",
   agentName: "Agente Scam Shield", agentAsking: "Pregunta {n} de 6", agentWaitingYou: "Esperando tu respuesta", agentThinking: "Leyendo tu respuesta", agentDone: "Revisión completa", agentRole: "Asistente automático. Pregunta y registra; las personas deciden.",
+  edit: "Editar", reviewTitle: "Revisa tu envío", to: "Para", network: "Red", fee: "Comisión de red", eta: "Llega en", etaValue: "unos 10 minutos", step1: "Paso 1 de 2", step2: "Paso 2 de 2", review: "Revisar", confirmSend: "Confirmar y enviar", max: "Máx.", optional: "opcional",
+  shieldReview: "Revisamos cada envío antes de firmarlo. Si algo parece raro, lo pausamos y te hacemos unas preguntas rápidas. Tus fondos siguen en tu cuenta hasta que se apruebe.",
   shieldOn: "Scam Shield revisa cada envío antes de firmarlo.",
   chatTitle: "Chat de revisión de seguridad", chatEmpty: "El asistente te escribirá aquí.", typing: "El asistente está escribiendo",
   inputLabel: "Tu respuesta", inputPlaceholder: "Escribe tu respuesta", sendMsg: "Enviar", waitNext: "Esperando la siguiente pregunta…", charsLeft: "Quedan {n} caracteres",
   you: "Tú", assistant: "Asistente", loading: "Cargando…", error: "Algo salió mal. Inténtalo de nuevo.",
-  notLoggedIn: "Primero elige un rol.", backToSend: "Volver a envíos",
+  notLoggedIn: "Primero elige un rol.", backToSend: "Inicio",
   comingFraud: "La consola de fraude se construye en el siguiente paso.", comingLab: "El panel del laboratorio se construye en el siguiente paso.",
 };
 

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { Card, ScreenNote } from "@/components/ui";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { api, idempotencyKey, setCsrf, unwrap } from "@/lib/api";
 import { caseById } from "@/lib/scenario";
 import { SITUATIONS, type Situation } from "@/lib/situations";
@@ -51,10 +52,11 @@ export default function SignIn() {
   const busy = login.isPending || play.isPending;
   return (
     <>
-      <div role="note" className="border-b border-warn/25 bg-warn/10 px-4 py-1.5 text-center text-xs font-medium tracking-wide text-warn">{t("en", "labBanner")}</div>
+      <div role="note" className="border-b border-warn/25 bg-warn/10 px-4 py-1 text-center text-xs font-medium text-warn">{t("en", "labBanner")}</div>
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <span className="flex items-center gap-2 text-base font-semibold"><Logo />Marai X <span className="font-normal text-muted">· Scam Shield lab</span></span>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <span className="flex items-center gap-2 text-lg font-semibold tracking-tight"><Logo />Marai X <span className="text-sm font-normal text-muted">· Scam Shield test environment</span></span>
+          <ThemeToggle />
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-8">
@@ -75,12 +77,12 @@ export default function SignIn() {
           {SITUATIONS.map((s) => (
             <li key={s.caseId}>
               <button aria-label={`Situation: ${s.title}`} disabled={busy} onClick={() => play.mutate({ s, auto: mode === "auto" })}
-                className="glow flex h-full w-full flex-col rounded-[20px] border border-line bg-surface p-4 text-left disabled:opacity-60">
+                className="glow card flex h-full w-full flex-col p-4 text-left disabled:opacity-60">
                 <span className={`mb-3 w-fit rounded-full border px-2 py-0.5 text-[11px] ${TONE[s.tone][1]}`}>{TONE[s.tone][0]}</span>
                 <span className="font-medium leading-snug">{s.title}</span>
                 <span className="mt-1 text-sm text-muted">{s.who}</span>
                 <span className="mt-2 text-sm">{s.story}</span>
-                <span className="mt-auto pt-3 text-xs text-muted"><span className="text-agent">Watch: </span>{s.watch}</span>
+                <span className="mt-auto pt-3 text-xs text-muted"><span className="font-medium text-agent">Watch: </span>{s.watch}</span>
               </button>
             </li>
           ))}
@@ -90,8 +92,8 @@ export default function SignIn() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {personas.data?.map((p) => (
             <li key={p.persona_id}>
-              <button className="glow h-full w-full rounded-[20px] border border-line bg-surface p-4 text-left" disabled={busy}
-                onClick={() => login.mutate({ role: "customer", persona_id: p.persona_id, home: "/send" })}>
+              <button className="glow card h-full w-full p-4 text-left" disabled={busy}
+                onClick={() => login.mutate({ role: "customer", persona_id: p.persona_id, home: "/wallet" })}>
                 <span className="flex items-center gap-3"><span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-surface-2 text-sm">{p.name.slice(0, 1)}</span><span className="font-medium">{p.name}</span></span>
                 <span className="mt-2 block text-sm text-muted">{p.story}</span>
                 <span className="mono mt-2 block text-xs">{t("en", "balance")}: ${p.total_balance_usd} · {p.locale.toUpperCase()}</span>

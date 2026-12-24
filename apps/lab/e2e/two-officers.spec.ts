@@ -17,10 +17,13 @@ test("agent down: the fallback form, then two different officers release the sen
   await page.goto("/start");
   await expect(page.getByRole("note").first()).toContainText("no real money");
   await page.getByRole("button", { name: /Margaret Hale/ }).click();
-  await expect(page).toHaveURL(/\/send$/);
+  await expect(page).toHaveURL(/\/wallet$/);
+  await expect(page.getByText("Total balance")).toBeVisible();
+  await page.goto("/send");
   await page.getByLabel("Destination address").fill("tb1qrfjpm7kndxvpeq9t2wzdtz9g2yjxu5eyv9ngwu");
   await page.getByLabel("Amount").fill("0.18947368");
-  await page.getByRole("button", { name: "Review and send" }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm and send" }).click();
   await expect(page).toHaveURL(/\/send\/snd_/);
   const sendId = page.url().split("/").pop()!;
   await expect(page.getByText("On hold for a safety check")).toBeVisible();
