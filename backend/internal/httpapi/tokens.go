@@ -21,6 +21,7 @@ type Claims struct {
 	RunID     string   `json:"run_id"`
 	SendID    string   `json:"send_id"`
 	ThreadID  string   `json:"thread_id"`
+	Locale    string   `json:"locale"`
 	Tools     []string `json:"tools"`
 }
 

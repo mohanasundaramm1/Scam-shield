@@ -21,12 +21,12 @@ def load_registry(directory: Path = TOOLS_DIR) -> dict:
 
 
 class ToolClient:
-    def __init__(self, base_url: str, ctx: Context, allowed: tuple, budget, activity, node_name=lambda: "tool", registry=None, http=None):
+    def __init__(self, base_url: str, ctx: Context, allowed: tuple, budget, activity, node_name=lambda: "tool", registry=None, http=None, calls=None):
         self.base, self.ctx, self.allowed, self.budget, self.activity = base_url.rstrip("/"), ctx, set(allowed), budget, activity
         self.registry = registry or load_registry()
         self.http = http or httpx.Client(timeout=5)
         self.node_name = node_name
-        self.calls: list[dict] = []  # tool name and timestamp only, for the eval run record
+        self.calls: list = calls if calls is not None else []  # tool, time, result code only; for the eval run record
 
     def call(self, name: str, args: dict) -> dict:
         started = time.monotonic()
@@ -51,10 +51,12 @@ class ToolClient:
             r = self.http.get(self.base + path, params=body, headers=headers)
         else:
             r = self.http.post(self.base + path, json=body, headers=headers)
-        self.calls.append({"tool": name, "at": time.time()})
+        at = time.time()
         if r.status_code >= 400:
             code = r.json().get("code", "upstream_unavailable") if r.headers.get("content-type", "").startswith("application/json") else "upstream_unavailable"
+            self.calls.append({"tool": name, "at": at, "code": code})
             self.activity.record(self.ctx.run_id, self.node_name(), name, code, started)
             raise ToolRefused(name, code, r.status_code)
+        self.calls.append({"tool": name, "at": at, "code": "ok"})
         self.activity.record(self.ctx.run_id, self.node_name(), name, "ok", started)
         return r.json()

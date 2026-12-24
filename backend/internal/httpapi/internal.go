@@ -47,12 +47,12 @@ func (s *Server) getScore(w http.ResponseWriter, r *http.Request) {
 	send, _ := s.wf().Transfer.Get(c.SendID)
 	if !send.HasScore {
 		writeJSON(w, 200, map[string]any{"score": nil, "band": nil, "reason_codes": []string{"scorer_unavailable"}, "scam_check_required": true,
-			"explanations": s.wf().Explanations([]string{"scorer_unavailable"}, ru.locale), "status": "unavailable", "rule_set_version": nil})
+			"explanations": s.wf().Explanations([]string{"scorer_unavailable"}, ru.locale), "status": "unavailable", "rule_set_version": nil, "send_note": send.Note})
 		return
 	}
 	writeJSON(w, 200, map[string]any{"score": send.Score, "band": send.Band, "reason_codes": nonNil(send.ReasonCodes),
 		"scam_check_required": send.ScamCheckRequired, "explanations": s.wf().Explanations(send.ReasonCodes, ru.locale),
-		"status": "scored", "rule_set_version": send.RuleVersion})
+		"status": "scored", "rule_set_version": send.RuleVersion, "send_note": send.Note})
 }
 
 func nonNil(s []string) []string {

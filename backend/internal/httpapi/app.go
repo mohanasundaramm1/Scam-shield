@@ -43,6 +43,8 @@ func (s *Server) routes() {
 	// test-double only: what a Kafka consumer would see (the customer message event also carries the text and sequence
 	// so the runtime needs no read route). Not part of any contract.
 	m.HandleFunc("GET /standin/v1/outbox", s.readOutbox)
+	m.HandleFunc("GET /standin/v1/access-log", s.readAccessLog)
+	m.HandleFunc("GET /standin/v1/evidence/{send_id}", s.readEvidence)
 }
 
 // --- sessions ---
@@ -575,4 +577,24 @@ func (s *Server) readOutbox(w http.ResponseWriter, r *http.Request) {
 	}
 	s.imu.Unlock()
 	writeJSON(w, 200, map[string]any{"events": out})
+}
+
+func (s *Server) readAccessLog(w http.ResponseWriter, r *http.Request) {
+	s.imu.Lock()
+	out := append([]AccessEntry{}, s.access...)
+	s.imu.Unlock()
+	writeJSON(w, 200, map[string]any{"entries": out})
+}
+
+// readEvidence shows what the workflow recorded for a send, so the eval runner can grade it without a case existing.
+func (s *Server) readEvidence(w http.ResponseWriter, r *http.Request) {
+	chk := s.wf().Check(r.PathValue("send_id"))
+	answers, sigs := []map[string]string{}, []map[string]string{}
+	for _, a := range chk.Answers {
+		answers = append(answers, map[string]string{"question_id": a.QuestionID, "message_id": a.MessageID, "verbatim": a.Verbatim, "class": a.Class})
+	}
+	for _, g := range chk.Signals {
+		sigs = append(sigs, map[string]string{"code": g.Code, "quote": g.Quote, "source": g.Source})
+	}
+	writeJSON(w, 200, map[string]any{"revision": chk.Revision, "status": chk.Status, "finalized": chk.Finalized, "answers": answers, "signals": sigs})
 }
