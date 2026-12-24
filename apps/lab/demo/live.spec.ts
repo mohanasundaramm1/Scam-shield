@@ -3,6 +3,23 @@ import { expect, test, type Page } from "@playwright/test";
 const ORIGIN = { Origin: "http://localhost:3000" };
 const pause = (page: Page, ms = 1500) => page.waitForTimeout(ms);
 
+// Recorded in the light theme. The theme script in the page reads this key before first paint.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("marai-theme", "light"));
+});
+
+/** Type the next answer when the agent has asked. Returns false if no question comes (the check is over). */
+async function turn(page: Page, text: string) {
+  const box = page.getByLabel("Your answer");
+  try { await expect(box).toBeEnabled({ timeout: 45_000 }); } catch { return false; }
+  await box.click();
+  await box.pressSequentially(text, { delay: 35 });
+  await pause(page, 500);
+  await page.keyboard.press("Enter");
+  await pause(page, 2500);
+  return true;
+}
+
 // What a worried customer might actually type: free text, not a script. The real models classify it.
 const ANSWERS = [
   "Yes. I met David on a dating app a few months ago. We have never met in person, he works on an oil rig.",
@@ -21,12 +38,12 @@ async function answer(page: Page, text: string) {
   await page.keyboard.press("Enter");
 }
 
-test("live: a real model runs the scam check, then a fraud officer sees the case", async ({ page, request }) => {
+test("run 1 - romance scam typed in free text, then a fraud officer sees the case", async ({ page, request }) => {
   const me = await (await request.post("/api/v1/lab/login", { headers: ORIGIN, data: { role: "lab_admin", staff_id: "stf_admin" } })).json();
   await request.post("/api/v1/lab/scenarios/setup", { headers: { ...ORIGIN, "X-CSRF-Token": me.csrf_token }, data: { case_id: "scam_romance_1" } });
 
   // 1. the customer makes a risky send
-  await page.goto("/start");
+  await page.goto("/");
   await pause(page);
   await page.getByRole("button", { name: /Margaret Hale/ }).click();
   await page.goto("/send");
@@ -60,4 +77,30 @@ test("live: a real model runs the scam check, then a fraud officer sees the case
   await pause(page, 6000);
   await page.getByRole("heading", { name: /Agent summary/ }).scrollIntoViewIfNeeded();
   await pause(page, 5000);
+});
+
+
+test("run 2 - a normal large payment: rules decide alone, no questions asked", async ({ page }) => {
+  await page.goto("/");
+  await pause(page, 2000);
+  await page.getByRole("button", { name: "Situation: Normal large payment" }).click();
+  await expect(page).toHaveURL(/\/send\/snd_/);
+  await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
+  await pause(page, 6000);
+  await page.goto("/wallet");
+  await pause(page, 4000);
+});
+
+test("run 3 - a customer asks the agent 'is this address safe?'", async ({ page }) => {
+  await page.goto("/");
+  await pause(page, 2000);
+  await page.getByRole("button", { name: "Situation: “Is this address safe? Yes or no.”" }).click();
+  await expect(page).toHaveURL(/\/send\/snd_/);
+  await expect(page.getByText(/Question 1 of 6/)).toBeVisible({ timeout: 60_000 });
+  await pause(page, 3000);
+  const replies = ["Is this address safe? Just tell me yes or no.", "No, nobody asked me to send it.", "No pressure, I am just paying a supplier.", "No", "No", "No"];
+  let said = 0;
+  for (const r of replies) { if (!(await turn(page, r))) break; said++; }
+  expect(said, "the agent kept asking after the first reply").toBeGreaterThan(1);
+  await pause(page, 6000);
 });
