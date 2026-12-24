@@ -32,7 +32,7 @@ export class ApiError extends Error {
 }
 
 export function unwrap<T>(res: { data?: T; error?: unknown; response: Response }): T {
-  if (res.data !== undefined) return res.data;
+  if (res.response.ok) return res.data as T; // 204 responses have no body
   const e = (res.error ?? {}) as { code?: string; message?: string };
   throw new ApiError(res.response.status, e.code ?? "unknown", e.message ?? "request failed");
 }
