@@ -141,7 +141,7 @@ class Agent:
             if prior.get("phase"):  # duplicate trigger: the run already exists
                 return rt
             try:
-                return self._drive(send_id, rt, {"s": {"send_id": send_id, "locale": locale, "phase": "start", "seen": []}})
+                return self._drive(send_id, rt, {"s": {"send_id": send_id, "locale": rt.locale, "phase": "start", "seen": []}})
             except RunEnded as e:
                 return self._ended(send_id, rt, e.reason)
 

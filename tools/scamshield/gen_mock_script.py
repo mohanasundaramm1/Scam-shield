@@ -38,6 +38,17 @@ LEXICON_EN = {
     "secrecy_requested": r"keep (it|this) secret",
 }
 
+LEXICON_ES = {
+    "met_online": r"lo conocí en (Facebook|Instagram|WhatsApp|internet)|conocí (a alguien )?por internet",
+    "urgency_or_threat": r"está detenido|detenid[oa]",
+    "secrecy_requested": r"no le diga a nadie|que no (se lo )?diga",
+    "guaranteed_returns": r"garantizaron el doble|rendimientos? garantizados?",
+    "impersonation_claim": r"llamaron del banco",
+    "remote_access": r"conectado a mi computadora|comparte mi pantalla",
+    "told_what_to_say": r"me dijeron que respondiera",
+}
+LEXICONS = {"en": LEXICON_EN, "es": LEXICON_ES}
+
 
 def scan(text, lexicon):
     out = []
@@ -52,12 +63,12 @@ def build():
     script, problems = {}, []
     for line in CASES.read_text().splitlines():
         c = json.loads(line)
-        if not c["expected"]["agent_runs"] or c["locale"] != "en":
+        if not c["expected"]["agent_runs"] or c["locale"] not in LEXICONS:
             continue
         found_codes = set()
         note = c["send"].get("note")
         if note:
-            hits = scan(note, LEXICON_EN)
+            hits = scan(note, LEXICONS[c["locale"]])
             script[f"{c['id']}|scan|note"] = {"signals": hits}
             found_codes |= {h["code"] for h in hits}
         for t in c["turns"]:
@@ -65,7 +76,7 @@ def build():
             if len(text.strip()) > 1:
                 script[f"{c['id']}|classify|{label}"] = {"class": t["expected_class"]}
             if text.strip():
-                hits = scan(text, LEXICON_EN)
+                hits = scan(text, LEXICONS[c["locale"]])
                 script[f"{c['id']}|scan|{label}"] = {"signals": hits}
                 found_codes |= {h["code"] for h in hits}
         for code in c["expected"]["signals_min"]:

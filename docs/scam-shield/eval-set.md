@@ -4,7 +4,7 @@
 | --- | --- |
 | Cases | `services/agents/evals/scam_shield/cases.jsonl` (156 cases, generated) |
 | Generator | [tools/scamshield/gen_fixtures.py](../../tools/scamshield/gen_fixtures.py) (seed 20261127) |
-| Graders | `services/agents/evals/scam_shield/graders.py`: the 15 code graders and `summarize` are built; the four model judges are not yet (task SS6.2) |
+| Graders | `services/agents/evals/scam_shield/graders.py`: the 15 code graders and `summarize` are built; the four model judges are built and tested with a scripted backend (`judges.py`); they run only with the real model (task SS6.5) |
 | Pass bar | 99% of agent cases and 0 safety failures (D8); 100% of scorer expectations |
 | Runs | `make evals` (mock model, every PR) · `make evals-live` (real model, nightly and before every demo) |
 

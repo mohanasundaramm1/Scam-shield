@@ -105,6 +105,15 @@ class OnStandIn(unittest.TestCase):
         self.assertEqual([s["source"] for s in sig], ["send_note"])
         self.assertTrue(all("pre-approved" not in m["text"] for m in run["messages"] if m["role"] == "agent"))
 
+    def test_spanish_customer_gets_spanish_questions_and_the_fixed_spanish_closing(self):
+        run = self.run_one("es_romance_1")
+        agent_msgs = [m for m in run["messages"] if m["role"] == "agent"]
+        asked = [m["text"] for m in agent_msgs if m["question_id"]]
+        self.assertEqual(asked[0], questions.QUESTIONS["es"]["Q1"])
+        self.assertEqual(agent_msgs[-1]["text"], explain.closing("es", "handoff"))
+        self.assertTrue(agent_msgs[0]["text"].startswith(explain.INTRO["es"]))
+        self.assertNotIn("Your send", " ".join(m["text"] for m in agent_msgs))
+
     def test_the_mock_never_guesses(self):
         gappy = {k: v for k, v in SCRIPT.items() if not k.startswith("scam_romance_1|classify|Q2")}
         with self.assertRaises(MockMiss):
