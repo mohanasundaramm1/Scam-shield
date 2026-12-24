@@ -65,7 +65,7 @@ func (s *Server) startOrResumeRun(w http.ResponseWriter, r *http.Request) {
 		s.runs[ru.id], s.triggers[in.TriggerID] = ru, ru.id
 	}
 	s.imu.Unlock()
-	exp := s.world.Clock.Now().Add(s.opt.TokenTTL)
+	exp := time.Now().UTC().Add(s.opt.TokenTTL) // token lifetime is real time: the lab clock only moves scenario time
 	tok := s.opt.Signer.Issue(Claims{Iss: "agentbridge", Aud: "agents", Exp: exp.Unix(), Jti: randHex(8), AccountID: send.AccountID,
 		AgentID: "scam-shield", RunID: ru.id, SendID: send.ID, ThreadID: ru.threadID, Tools: agentTools})
 	writeJSON(w, 200, map[string]string{"run_id": ru.id, "send_id": send.ID, "thread_id": ru.threadID, "context_token": tok, "expires_at": exp.Format(time.RFC3339)})

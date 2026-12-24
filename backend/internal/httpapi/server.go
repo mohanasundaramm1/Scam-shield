@@ -242,6 +242,7 @@ func (s *Server) Reset() error {
 func (s *Server) afterReset() {
 	s.imu.Lock()
 	s.runs, s.triggers, s.replay, s.outbox = map[string]*run{}, map[string]string{}, map[string]cached{}, nil
+	s.kill = false // a lab reset also clears the kill switch
 	s.imu.Unlock()
 	s.fake = custody.NewFake(s.world.W.Transfer)
 }

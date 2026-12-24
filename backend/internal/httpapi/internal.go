@@ -15,7 +15,7 @@ var agentTools = []string{"get_send_score", "get_send_history", "check_address_r
 // authContext verifies the run token for a tool: signature, expiry, audience, tool scope, a live run, and that any
 // send in the path is the run's send. The account comes only from the token.
 func (s *Server) authContext(r *http.Request, tool string) (Claims, *run, error) {
-	c, err := s.opt.Signer.Verify(r.Header.Get("X-Marai-Context"), "agents", s.world.Clock.Now())
+	c, err := s.opt.Signer.Verify(r.Header.Get("X-Marai-Context"), "agents", time.Now())
 	if err != nil {
 		return Claims{}, nil, errCode("not_allowed", "invalid context token")
 	}
