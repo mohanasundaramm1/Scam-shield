@@ -141,8 +141,9 @@ func (s *Server) labEvents(w http.ResponseWriter, r *http.Request) {
 	}
 	s.stream(w, r, func(last int) []sseEvent {
 		var out []sseEvent
+		s.syncStates()
 		s.imu.Lock()
-		for _, e := range s.outbox {
+		for _, e := range s.feed {
 			if e.Seq > last {
 				out = append(out, sseEvent{e.Seq, "platform", e})
 			}

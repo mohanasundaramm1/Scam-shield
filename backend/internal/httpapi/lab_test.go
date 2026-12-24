@@ -261,8 +261,32 @@ func TestLabEventsStreamCarriesPlatformEvents(t *testing.T) {
 	admin := r.login(`{"role":"lab_admin","staff_id":"stf_admin"}`)
 	r.heldSend(cust)
 	evs := readEvents(admin, "/v1/lab/events", "", 400*time.Millisecond)
-	if len(evs) != 1 || evs[0]["event"] != "platform" || !strings.Contains(evs[0]["data"], "risk.send_scored.v1") {
-		t.Errorf("lab events %v", evs)
+	var kinds []string
+	for _, e := range evs {
+		for _, k := range []string{"risk.send_scored.v1", "transfers.send_state.v1"} {
+			if e["event"] == "platform" && strings.Contains(e["data"], k) {
+				kinds = append(kinds, k)
+			}
+		}
+	}
+	if len(kinds) < 2 || kinds[0] != "risk.send_scored.v1" || kinds[1] != "transfers.send_state.v1" {
+		t.Errorf("lab events carry the score and the state changes: %v", evs)
+	}
+	second := r.heldSend(cust)
+	_, _, tok := r.startRun(second, "t-lab-feed")
+	if res := r.plain("GET", "/internal/v1/sends/"+second+"/score", "", tool(tok, nil)); res.status != 200 {
+		t.Fatalf("score: %d", res.status)
+	}
+	admin.do("PUT", "/v1/lab/killswitch", `{"scope":"scam_shield","paused":true}`, nil)
+	more := readEvents(admin, "/v1/lab/events", "", 400*time.Millisecond)
+	var all string
+	for _, e := range more {
+		all += e["data"]
+	}
+	for _, want := range []string{"agent.action.v1", "get_send_score", "killswitch.changed.v1"} {
+		if !strings.Contains(all, want) {
+			t.Errorf("lab feed is missing %s", want)
+		}
 	}
 	if res := cust.do("GET", "/v1/lab/events", "", nil); res.status != 403 {
 		t.Errorf("a customer cannot watch the lab stream: %d", res.status)

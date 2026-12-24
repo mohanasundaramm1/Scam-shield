@@ -55,22 +55,24 @@ type OutboxEvent struct {
 }
 
 type Server struct {
-	mu       sync.RWMutex // read for requests; write when the world is rebuilt
-	world    *lab.World
-	opt      Options
-	mux      *http.ServeMux
-	imu      sync.Mutex // guards the maps below
-	sessions map[string]*session
-	runs     map[string]*run
-	triggers map[string]string
-	replay   map[string]cached
-	outbox   []OutboxEvent
-	kill     bool
-	access   []AccessEntry
-	ruleSets []ruleRec
-	labels   map[string]string
-	n        int
-	fake     *custody.Fake
+	mu        sync.RWMutex // read for requests; write when the world is rebuilt
+	world     *lab.World
+	opt       Options
+	mux       *http.ServeMux
+	imu       sync.Mutex // guards the maps below
+	sessions  map[string]*session
+	runs      map[string]*run
+	triggers  map[string]string
+	replay    map[string]cached
+	outbox    []OutboxEvent
+	kill      bool
+	access    []AccessEntry
+	ruleSets  []ruleRec
+	feed      []OutboxEvent // what the lab panel sees: the outbox plus state changes, agent actions and the kill switch
+	stateSeen int
+	labels    map[string]string
+	n         int
+	fake      *custody.Fake
 }
 
 func NewServer(world *lab.World, opt Options) *Server {
@@ -129,6 +131,16 @@ func (s *Server) logAccess(r *http.Request, status int, started time.Time) {
 	s.imu.Lock()
 	s.access = append(s.access, e)
 	s.imu.Unlock()
+	if tool := toolName(e.Path); actor == "agent" && tool != "" {
+		st := "ok"
+		if status >= 400 {
+			st = "error"
+		}
+		s.labOnly("agent.action.v1", e.SendID, map[string]any{"tool": tool, "status": st, "latency_ms": e.Ms})
+		if tool == "create_ticket_handoff" && status < 400 {
+			s.labOnly("agent.handoff.v1", e.SendID, map[string]any{})
+		}
+	}
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -169,6 +181,25 @@ func (s *Server) emit(typ, sendID, threadID string, data map[string]any) {
 	s.imu.Lock()
 	defer s.imu.Unlock()
 	s.outbox = append(s.outbox, OutboxEvent{len(s.outbox) + 1, typ, sendID, threadID, data})
+	s.feed = append(s.feed, OutboxEvent{len(s.feed) + 1, typ, sendID, threadID, data})
+}
+
+// labOnly adds an event to the lab panel's feed without touching the platform outbox.
+func (s *Server) labOnly(typ, sendID string, data map[string]any) {
+	s.imu.Lock()
+	defer s.imu.Unlock()
+	s.feed = append(s.feed, OutboxEvent{len(s.feed) + 1, typ, sendID, "", data})
+}
+
+// syncStates copies send state changes into the feed. The caller holds the world read lock.
+func (s *Server) syncStates() {
+	evs := s.wf().Transfer.Events()
+	s.imu.Lock()
+	defer s.imu.Unlock()
+	for ; s.stateSeen < len(evs); s.stateSeen++ {
+		e := evs[s.stateSeen]
+		s.feed = append(s.feed, OutboxEvent{len(s.feed) + 1, "transfers.send_state.v1", e.SendID, "", map[string]any{"from": string(e.From), "to": string(e.To), "actor": string(e.Actor), "reason": e.Reason, "at": e.At.Format(time.RFC3339)}})
+	}
 }
 
 type apiErr struct {
@@ -306,6 +337,7 @@ func (s *Server) Reset() error {
 func (s *Server) afterReset() {
 	s.imu.Lock()
 	s.runs, s.triggers, s.replay, s.outbox, s.access = map[string]*run{}, map[string]string{}, map[string]cached{}, nil, nil
+	s.feed, s.stateSeen = nil, 0
 	s.kill = false // a lab reset also clears the kill switch
 	s.imu.Unlock()
 	s.fake = custody.NewFake(s.world.W.Transfer)
