@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"strings"
+	"time"
 
 	"marai.local/scamshield/backend/internal/modules/risk"
 	"marai.local/scamshield/backend/internal/modules/transfers"
@@ -14,6 +15,7 @@ type Message struct {
 	ID, SendID, Role, Text, QuestionID, ReplyTo string
 	Seq                                         int
 	Processed                                   bool
+	At                                          time.Time
 }
 
 type Answer struct{ QuestionID, MessageID, Verbatim, Class string }
@@ -71,7 +73,7 @@ func (w *Workflow) AddCustomerMessage(sendID, text, replyTo string) Message {
 
 func (w *Workflow) add(m *Message) Message {
 	w.seq++
-	m.Seq, m.ID = w.seq, fmt.Sprintf("msg_%d", w.seq)
+	m.Seq, m.ID, m.At = w.seq, fmt.Sprintf("msg_%d", w.seq), w.now()
 	w.threads[m.SendID] = append(w.threads[m.SendID], m)
 	return *m
 }

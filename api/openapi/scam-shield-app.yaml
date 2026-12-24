@@ -491,6 +491,7 @@ components:
           - rejected
           - customer_cancelled
           - blocked
+          - hold_limit_cancelled
         customer:
           type: string
         asset:

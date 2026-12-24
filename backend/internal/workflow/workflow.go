@@ -225,6 +225,7 @@ func (w *Workflow) CreateSend(acct string, in SendInput, idemKey string) (transf
 		return w.must(id, transfers.HeldForCheck, transfers.System, "scorer_unavailable")
 	}
 	w.Transfer.Annotate(id, res.Band, res.ReasonCodes, res.RuleSetVersion)
+	w.Transfer.SetScore(id, res.Score, res.ScamCheckRequired, res.WarningRequired)
 	switch res.Route {
 	case "blocked":
 		w.Ledger.Release(id)

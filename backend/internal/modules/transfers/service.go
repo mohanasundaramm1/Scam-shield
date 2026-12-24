@@ -20,6 +20,8 @@ type Send struct {
 	FirstUse                                         bool
 	Note                                             *string
 	ReasonCodes                                      []string
+	Score                                            int
+	HasScore, ScamCheckRequired, WarningRequired     bool
 	RuleVersion                                      int
 	State                                            State
 	Version                                          int64
@@ -126,6 +128,15 @@ func (s *Service) move(id string, to State, actor Actor, reason string, expect i
 	x.State, x.Version, x.EnteredStateAt = to, x.Version+1, s.now()
 	s.record(x, from, to, actor, reason)
 	return *x, nil
+}
+
+// SetScore stores the numeric score outcome on the send (absent when screening was unavailable).
+func (s *Service) SetScore(id string, score int, scamCheck, warning bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if x, ok := s.sends[id]; ok {
+		x.Score, x.HasScore, x.ScamCheckRequired, x.WarningRequired = score, true, scamCheck, warning
+	}
 }
 
 // Annotate stores score results on the send (band, reasons, rule version) without changing its state.

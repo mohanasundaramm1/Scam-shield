@@ -211,6 +211,7 @@ S["StreamEvent"] = {"oneOf": [obj({"event_id": ID, "sequence": {"type":"integer"
 S["Me"]["properties"]["csrf_token"]={"type":"string","description":"Session-bound token required on cookie-authenticated writes"}
 S["Me"]["required"].append("csrf_token")
 S["CaseSummary"]["properties"]["status"]["enum"].append("blocked")
+S["CaseSummary"]["properties"]["status"]["enum"].append("hold_limit_cancelled")  # system cancel at LAB_MAX_HOLD_SECONDS (SS-30)
 S["CaseDetail"]["properties"]["evidence_revision"]={"type":"integer","minimum":0}
 S["CaseDetail"]["required"].append("evidence_revision")
 S["Send"]["properties"].update(check_status={"type":["string","null"],"enum":["active","completed","escalated","cancelled",None]},
