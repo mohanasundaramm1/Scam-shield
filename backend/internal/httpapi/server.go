@@ -70,6 +70,8 @@ type Server struct {
 	ruleSets  []ruleRec
 	feed      []OutboxEvent // what the lab panel sees: the outbox plus state changes, agent actions and the kill switch
 	stateSeen int
+	epoch     int    // counts lab rebuilds, so a watcher can tell the world was replaced
+	scenario  string // case ID of the last scenario set up; the local agent worker reads it to pick its recorded replies
 	labels    map[string]string
 	n         int
 	fake      *custody.Fake
@@ -337,7 +339,8 @@ func (s *Server) Reset() error {
 func (s *Server) afterReset() {
 	s.imu.Lock()
 	s.runs, s.triggers, s.replay, s.outbox, s.access = map[string]*run{}, map[string]string{}, map[string]cached{}, nil, nil
-	s.feed, s.stateSeen = nil, 0
+	s.feed, s.stateSeen, s.scenario = nil, 0, ""
+	s.epoch++
 	s.kill = false // a lab reset also clears the kill switch
 	s.imu.Unlock()
 	s.fake = custody.NewFake(s.world.W.Transfer)

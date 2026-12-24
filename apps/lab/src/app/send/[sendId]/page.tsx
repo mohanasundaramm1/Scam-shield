@@ -1,7 +1,9 @@
 "use client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { use } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, use } from "react";
+import { Autopilot } from "@/components/autopilot";
 import { Chat } from "@/components/chat";
 import { FallbackForm } from "@/components/fallback-form";
 import { Shell } from "@/components/shell";
@@ -12,6 +14,11 @@ import { localeOf, useMe, useSend } from "@/lib/hooks";
 import { t } from "@/lib/i18n";
 
 const CHAT_STATES = new Set(["held_for_check", "paused_scam_check", "awaiting_callback"]);
+
+function ScenarioPanel({ send }: { send: import("@/lib/api").Send }) {
+  const id = useSearchParams().get("scenario");
+  return id ? <Autopilot caseId={id} send={send} /> : null;
+}
 
 export default function SendStatus({ params }: { params: Promise<{ sendId: string }> }) {
   const { sendId } = use(params);
@@ -35,6 +42,7 @@ export default function SendStatus({ params }: { params: Promise<{ sendId: strin
             <StatusCard send={s} loc={loc} phoneLast4={me.data?.phone_last4} cancelling={cancel.isPending} onCancel={() => cancel.mutate()} />
             {cancel.isError && <p role="alert" className="text-bad">{t(loc, "error")}</p>}
             {s.state === "fallback_form" && <FallbackForm send={s} loc={loc} />}
+            <Suspense><ScenarioPanel send={s} /></Suspense>
           </div>
           {s.thread_id && (CHAT_STATES.has(s.state) || s.check_status === "completed" || s.check_status === "escalated") && (
             <Chat threadId={s.thread_id} loc={loc} active={CHAT_STATES.has(s.state) && s.check_status === "active"} />

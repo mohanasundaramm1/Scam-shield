@@ -100,7 +100,7 @@ for t in model['transitions']:
     require(t['source'] not in model['terminal_states'],'terminal transition')
     require(bool(t['actors']) and bool(t['guard']),'unguarded transition')
 require(docs['scam-shield-app.yaml']['components']['schemas']['SendState']['enum']==model['states'],'state enum drift')
-for script in ('gen_states.py','gen_openapi.py','gen_fixtures.py'):
+for script in ('gen_states.py','gen_openapi.py','gen_fixtures.py','gen_lab_cases.py'):
     run=subprocess.run([sys.executable,str(R/'tools/scamshield'/script),'--check'],cwd=R,capture_output=True,text=True)
     require(run.returncode==0,script+': '+run.stdout.strip()+' '+run.stderr.strip())
 for hit in scan(R,restricted_fields((R/'api/sql/scam_shield.sql').read_text())):fail.append('log scan: '+hit)

@@ -59,6 +59,7 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /v1/activity", s.activity)
 	m.HandleFunc("GET /standin/v1/outbox", s.readOutbox)
 	m.HandleFunc("GET /standin/v1/access-log", s.readAccessLog)
+	m.HandleFunc("GET /standin/v1/scenario", s.readScenario)
 	m.HandleFunc("GET /standin/v1/evidence/{send_id}", s.readEvidence)
 }
 
@@ -194,6 +195,9 @@ func (s *Server) setupScenario(w http.ResponseWriter, r *http.Request) {
 		fail(w, errCode("not_found", "unknown case"))
 		return
 	}
+	s.imu.Lock()
+	s.scenario = in.CaseID // set after the rebuild, which clears it
+	s.imu.Unlock()
 	writeJSON(w, 200, map[string]string{"persona_id": p.PersonaID, "clock_at": at.Format(time.RFC3339)})
 }
 
@@ -620,4 +624,12 @@ func (s *Server) readEvidence(w http.ResponseWriter, r *http.Request) {
 		sigs = append(sigs, map[string]string{"code": g.Code, "quote": g.Quote, "source": g.Source})
 	}
 	writeJSON(w, 200, map[string]any{"revision": chk.Revision, "status": chk.Status, "finalized": chk.Finalized, "answers": answers, "signals": sigs})
+}
+
+// readScenario tells the local agent worker which eval case the lab is playing ("" when none).
+func (s *Server) readScenario(w http.ResponseWriter, r *http.Request) {
+	s.imu.Lock()
+	id, epoch := s.scenario, s.epoch
+	s.imu.Unlock()
+	writeJSON(w, 200, map[string]any{"case_id": id, "epoch": epoch})
 }
